@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { api, type Promotion } from '../api/client';
 import { ChevronLeft, ChevronRight, SearchIcon } from './Icons';
+import { useSuggest } from './SearchSuggest';
 
 export const SLIDE_INTERVAL_MS = 5000;
 const TRANSITION_MS = 650;
@@ -23,13 +24,15 @@ type Slide = { kind: 'brand' } | { kind: 'promo'; promo: Promotion };
 function HeroSearch({ className }: { className: string }) {
   const [q, setQ] = useState('');
   const navigate = useNavigate();
-  const submit = (e: FormEvent) => { e.preventDefault(); navigate(`/products?q=${encodeURIComponent(q.trim())}`); };
+  const sg = useSuggest(q);
+  const submit = (e: FormEvent) => { e.preventDefault(); sg.close(); navigate(`/products?q=${encodeURIComponent(q.trim())}`); };
   return (
     <form className={className} role="search" onSubmit={submit} data-testid="hero-search">
-      <label className="hs-field">
+      <label className="hs-field suggest-anchor">
         <SearchIcon size={20} />
         <span className="visually-hidden">ค้นหาสินค้า</span>
-        <input type="search" placeholder="ค้นหาอุปกรณ์คู่ใจของคุณ..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder="ค้นหาอุปกรณ์คู่ใจของคุณ..." value={q} onChange={(e) => setQ(e.target.value)} {...sg.inputProps} />
+        {sg.list}
       </label>
       <button className="hs-btn" type="submit">ค้นหา</button>
     </form>
@@ -51,6 +54,7 @@ export default function HeroCarousel() {
   const [pos, setPos] = useState(1); // index into [clone(last), ...slides, clone(first)]
   const [animate, setAnimate] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false); // user-controlled pause (WCAG 2.2.2)
   const [hidden, setHidden] = useState(false);
   const reduced = useReducedMotion();
   const touchX = useRef<number | null>(null);
@@ -87,10 +91,10 @@ export default function HeroCarousel() {
   useEffect(() => { const t = window.setTimeout(() => { if (busy.current) onTransitionEnd(); }, TRANSITION_MS + 200); return () => window.clearTimeout(t); });
 
   useEffect(() => {
-    if (!multi || paused || hidden || reduced) return;
+    if (!multi || paused || stopped || hidden || reduced) return;
     const t = window.setTimeout(() => go(pos + 1), SLIDE_INTERVAL_MS);
     return () => window.clearTimeout(t);
-  }, [multi, paused, hidden, reduced, pos, go]);
+  }, [multi, paused, stopped, hidden, reduced, pos, go]);
 
   const track = multi ? [slides[n - 1], ...slides, slides[0]] : slides;
   const offset = multi ? pos : 0;
@@ -104,13 +108,12 @@ export default function HeroCarousel() {
     if (s.kind === 'brand') {
       return (
         <div {...common} data-slide="brand">
-          <img className="hc-img" src="/brand/hero-banner.webp" width={1257} height={430} loading="eager" fetchPriority="high"
+          <img className="banner-image" src="/brand/hero-banner.webp" width={1257} height={430} loading="eager" fetchPriority="high"
             alt="UPGRADE YOUR SETUP. ของแรงไม่ได้มีไว้โชว์ แต่มีไว้ให้คุณแบกทีมได้ทุกตา จบครบที่ JNPG IT" />
-          {!isClone && <HeroSearch className="hero-search-overlay" />}
         </div>
       );
     }
-    const img = <img className="hc-img hc-img-cover" src={s.promo.imageUrl} alt={s.promo.alt} loading={isActive ? 'eager' : 'lazy'} width={1257} height={430} />;
+    const img = <img className="banner-image" src={s.promo.imageUrl} alt={s.promo.alt} loading={isActive ? 'eager' : 'lazy'} width={1257} height={430} />;
     return (
       <div {...common} data-slide="promo">
         {s.promo.linkUrl ? <a href={s.promo.linkUrl} tabIndex={isActive ? 0 : -1}>{img}</a> : img}
@@ -122,11 +125,12 @@ export default function HeroCarousel() {
     <section className="hero-carousel-wrap" id="promotions" aria-label="แบนเนอร์และโปรโมชั่น">
       <h1 className="visually-hidden">JNPG IT — UPGRADE YOUR SETUP.</h1>
       <div
-        className="hero-carousel"
+        className="hero-carousel banner-frame"
         aria-roledescription="carousel"
         data-testid="hero-carousel"
         data-active={active}
         data-count={n}
+        data-autoplay={multi && !stopped && !reduced ? 'on' : 'off'}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false); }}
         onKeyDown={(e) => { if ((e.target as HTMLElement).tagName === 'INPUT') return; if (e.key === 'ArrowLeft') go(pos - 1); if (e.key === 'ArrowRight') go(pos + 1); }}
@@ -148,6 +152,9 @@ export default function HeroCarousel() {
           <>
             <button type="button" className="hc-btn hc-prev" aria-label="สไลด์ก่อนหน้า" onClick={() => go(pos - 1)}><ChevronLeft /></button>
             <button type="button" className="hc-btn hc-next" aria-label="สไลด์ถัดไป" onClick={() => go(pos + 1)}><ChevronRight /></button>
+            {!reduced && <button type="button" className="hc-btn hc-pause" aria-label={stopped ? 'เล่นสไลด์อัตโนมัติ' : 'หยุดสไลด์อัตโนมัติ'} aria-pressed={stopped} onClick={() => setStopped((v) => !v)} data-testid="hc-pause">
+              {stopped ? <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>}
+            </button>}
             <div className="hc-dots">
               {slides.map((s, i) => (
                 <button type="button" key={s.kind === 'brand' ? 'brand' : s.promo.id} aria-label={`ไปยังสไลด์ ${i + 1}`} aria-current={i === active} onClick={() => go(i + 1)} />
@@ -157,7 +164,8 @@ export default function HeroCarousel() {
         )}
         <div className="visually-hidden" aria-live="polite">{`สไลด์ ${active + 1} จาก ${n}`}</div>
       </div>
-      <HeroSearch className="hero-search-below" />
+      {/* Persistent search: outside the slide track, so it never moves with or disappears from any slide. */}
+      <HeroSearch className="hero-search-bar" />
       {promoError && <p className="small text-soft mt-2 mb-0" role="status">โหลดโปรโมชั่นไม่สำเร็จ — แสดงเฉพาะแบนเนอร์หลัก</p>}
     </section>
   );

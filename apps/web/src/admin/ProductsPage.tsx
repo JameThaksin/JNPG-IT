@@ -2,18 +2,21 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loading } from '../components/Status';
 import { useAdmin } from './auth';
-import { ConfirmButton, errText, ImageUpload, Pager, thb } from './shared';
+import { ConfirmButton, errText, ImageUpload, Pager, thb , PageHeader } from './shared';
 
-interface AdminProduct { id: string; sku: string; name: string; brand: string; description: string; specs: string[]; priceSatang: number; stock: number; isActive: boolean; dataSource: string; imageFileId: string | null; imageUrl: string; category: { id: string; name: string } | null; categoryId: string | null }
+interface AdminProduct { id: string; sku: string; name: string; brand: string; description: string; specs: string[]; searchKeywords?: string[]; priceSatang: number; stock: number; isActive: boolean; dataSource: string; imageFileId: string | null; imageUrl: string; category: { id: string; name: string } | null; categoryId: string | null }
 interface Cat { id: string; name: string; slug: string }
 type Page = { data: AdminProduct[]; meta: { page: number; total: number; totalPages: number } };
 
-const blank = { sku: '', name: '', brand: '', description: '', specs: '', price: '', stock: '0', categoryId: '', image: { id: null as string | null, url: '' } };
+const blank = { sku: '', name: '', brand: '', description: '', specs: '', keywords: '', price: '', stock: '0', categoryId: '', image: { id: null as string | null, url: '' } };
+
+/** Comma/newline separated words → unique trimmed list (max 30, 60 chars each; server re-validates). */
+const splitWords = (s: string) => [...new Set(s.split(/[,\n]/).map((w) => w.trim()).filter(Boolean))].slice(0, 30).map((w) => w.slice(0, 60));
 
 function ProductForm({ cats, editing, onDone }: { cats: Cat[]; editing: AdminProduct | null; onDone: (msg: string) => void }) {
   const { call } = useAdmin();
   const [f, setF] = useState(() => editing ? {
-    sku: editing.sku, name: editing.name, brand: editing.brand, description: editing.description, specs: editing.specs.join('\n'),
+    sku: editing.sku, name: editing.name, brand: editing.brand, description: editing.description, specs: editing.specs.join('\n'), keywords: (editing.searchKeywords ?? []).join(', '),
     price: String(editing.priceSatang / 100), stock: String(editing.stock), categoryId: editing.categoryId ?? '', image: { id: editing.imageFileId, url: editing.imageUrl },
   } : { ...blank, categoryId: cats[0]?.id ?? '' });
   const [err, setErr] = useState('');
@@ -22,7 +25,7 @@ function ProductForm({ cats, editing, onDone }: { cats: Cat[]; editing: AdminPro
     e.preventDefault(); setErr('');
     const priceSatang = Math.round(Number(f.price) * 100);
     if (!Number.isFinite(priceSatang) || priceSatang < 1) { setErr('ราคาไม่ถูกต้อง'); return; }
-    const body = { sku: f.sku.trim().toUpperCase(), name: f.name, brand: f.brand, description: f.description, specs: f.specs.split('\n').map((s) => s.trim()).filter(Boolean), priceSatang, stock: Number(f.stock), categoryId: f.categoryId, imageFileId: f.image.id };
+    const body = { sku: f.sku.trim().toUpperCase(), name: f.name, brand: f.brand, description: f.description, specs: f.specs.split('\n').map((s) => s.trim()).filter(Boolean), searchKeywords: splitWords(f.keywords), priceSatang, stock: Number(f.stock), categoryId: f.categoryId, imageFileId: f.image.id };
     setBusy(true);
     try {
       if (editing) await call('PATCH', `/api/admin/products/${editing.id}`, body);
@@ -44,6 +47,7 @@ function ProductForm({ cats, editing, onDone }: { cats: Cat[]; editing: AdminPro
           <div className="col-6 col-md-2"><label className="form-label" htmlFor="pf-stock">สต็อก</label><input id="pf-stock" className="form-control" type="number" min="0" step="1" value={f.stock} onChange={set('stock')} required /></div>
           <div className="col-12"><label className="form-label" htmlFor="pf-desc">รายละเอียด</label><textarea id="pf-desc" className="form-control" rows={3} value={f.description} onChange={set('description')} required maxLength={2000} /></div>
           <div className="col-12"><label className="form-label" htmlFor="pf-specs">สเปก (1 บรรทัดต่อ 1 รายการ)</label><textarea id="pf-specs" className="form-control" rows={3} value={f.specs} onChange={set('specs')} /></div>
+          <div className="col-12"><label className="form-label" htmlFor="pf-keywords">คำค้นหาเพิ่มเติม (คั่นด้วย , เช่น ชื่อไทย คำสะกดผิดที่พบบ่อย)</label><input id="pf-keywords" className="form-control" value={f.keywords} onChange={set('keywords')} maxLength={1500} data-testid="product-keywords" /></div>
         </div></div>
         <div className="col-md-4"><ImageUpload value={f.image} onChange={(image) => setF({ ...f, image })} label="รูปสินค้า (GridFS)" /></div>
       </div>
@@ -86,10 +90,7 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="admin-title mb-0">Products</h1>
-        <button className="btn btn-glow btn-sm" onClick={() => setEditing('new')} data-testid="product-new">+ เพิ่มสินค้า</button>
-      </div>
+      <PageHeader title="Product Management" sub="Manage products · เพิ่ม แก้ไข อัปเดตราคา/สต็อก และลบสินค้า" action={<button className="btn btn-glow" onClick={() => setEditing('new')} data-testid="product-new">+ Add Product</button>} />
       {editing && cats.length > 0 && <ProductForm key={editing === 'new' ? 'new' : editing.id} cats={cats} editing={editing === 'new' ? null : editing} onDone={done} />}
       {msg && <div className="alert alert-success py-2 small" role="status" data-testid="admin-msg">{msg}</div>}
       {err && <div className="alert alert-danger py-2 small" role="alert">{err}</div>}
@@ -103,20 +104,20 @@ export default function ProductsPage() {
       {!page ? <Loading /> : (
         <>
           <div className="small text-soft mb-2">ทั้งหมด {page.meta.total} รายการ</div>
-          <div className="table-responsive"><table className="table table-dark table-hover align-middle admin-table" data-testid="admin-products">
-            <thead><tr><th /><th>SKU</th><th>ชื่อ</th><th>หมวดหมู่</th><th className="text-end">ราคา</th><th className="text-end">สต็อก</th><th>สถานะ</th><th /></tr></thead>
+          <div className="table-responsive"><table className="table table-hover align-middle admin-table" data-testid="admin-products">
+            <thead><tr><th>Image</th><th>Name</th><th>SKU</th><th>Category</th><th className="text-end">Price</th><th className="text-end">Stock</th><th>Status</th><th className="text-end">Action</th></tr></thead>
             <tbody>{page.data.map((p) => (
               <tr key={p.id} data-sku={p.sku}>
                 <td>{p.imageUrl ? <img src={p.imageUrl} alt="" className="admin-thumb" /> : <span className="admin-thumb ph" />}</td>
-                <td className="small">{p.sku}</td><td>{p.name}{p.dataSource === 'fictional' && <span className="badge badge-demo ms-1">สมมติ</span>}</td>
+                <td className="fw-semibold">{p.name}{p.dataSource === 'fictional' && <span className="badge badge-demo ms-1">สมมติ</span>}</td><td className="small text-soft">{p.sku}</td>
                 <td className="small">{p.category?.name}</td><td className="text-end">{thb(p.priceSatang)}</td>
                 <td className={`text-end ${p.stock === 0 ? 'text-danger' : p.stock <= 5 ? 'text-warning' : ''}`}>{p.stock}</td>
-                <td>{p.isActive ? <span className="badge text-bg-success">ขายอยู่</span> : <span className="badge text-bg-secondary">เก็บถาวร</span>}</td>
+                <td>{p.isActive ? <span className="adm-status on">Active</span> : <span className="adm-status off">Archived</span>}</td>
                 <td className="text-nowrap text-end">
-                  <button className="btn btn-sm btn-outline-info me-1" onClick={() => setEditing(p)} data-testid="product-edit">แก้ไข</button>
+                  <button className="adm-link me-2" onClick={() => setEditing(p)} data-testid="product-edit">Edit</button>
                   {p.isActive
-                    ? <ConfirmButton label="ลบ/เก็บถาวร" confirmLabel="ซ่อนจากหน้าร้าน?" onConfirm={() => archive(p, true)} testId="product-archive" />
-                    : <button className="btn btn-sm btn-outline-success" onClick={() => archive(p, false)}>กู้คืน</button>}
+                    ? <ConfirmButton label="Del" className="adm-link danger" confirmLabel="ซ่อนจากหน้าร้าน (เก็บถาวร)?" onConfirm={() => archive(p, true)} testId="product-archive" />
+                    : <button className="adm-link" onClick={() => archive(p, false)}>Restore</button>}
                 </td>
               </tr>
             ))}</tbody>

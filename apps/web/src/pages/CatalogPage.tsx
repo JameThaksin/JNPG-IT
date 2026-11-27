@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { api, type Category, type ProductPage } from '../api/client';
 import ProductCard from '../components/ProductCard';
 import { ErrorBox, Loading } from '../components/Status';
+import { useSuggest } from '../components/SearchSuggest';
 
 const SORTS = [
+  { value: 'relevance', label: 'ตรงที่สุด' },
   { value: 'name', label: 'ชื่อ (ก–ฮ / A–Z)' },
   { value: 'price_asc', label: 'ราคา: ต่ำไปสูง' },
   { value: 'price_desc', label: 'ราคา: สูงไปต่ำ' },
@@ -15,7 +17,7 @@ export default function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
-  const sort = params.get('sort') ?? 'name';
+  const sort = params.get('sort') ?? (q ? 'relevance' : 'name');
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -24,6 +26,7 @@ export default function CatalogPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(q);
   const searchRef = useRef<HTMLInputElement>(null);
+  const sg = useSuggest(search);
   const wantFocus = params.get('focus') === 'search';
   useEffect(() => { if (wantFocus) searchRef.current?.focus(); }, [wantFocus]);
 
@@ -53,10 +56,11 @@ export default function CatalogPage() {
       <h1 className="section-title mb-4">{activeCat ? activeCat.name : 'สินค้าทั้งหมด'}</h1>
       <div className="row g-4">
         <aside className="col-lg-3">
-          <form role="search" className="mb-3" onSubmit={(e) => { e.preventDefault(); update({ q: search.trim() }); }}>
+          <form role="search" className="mb-3" onSubmit={(e) => { e.preventDefault(); sg.close(); update({ q: search.trim() }); }}>
             <label htmlFor="search" className="form-label fw-semibold">ค้นหา</label>
-            <div className="input-group">
-              <input ref={searchRef} id="search" className="form-control" type="search" placeholder="เช่น คีย์บอร์ด, HyperX, 240Hz" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <div className="input-group suggest-anchor">
+              <input ref={searchRef} id="search" className="form-control" type="search" placeholder="เช่น คีย์บอร์ด, HyperX, 240Hz" value={search} onChange={(e) => setSearch(e.target.value)} {...sg.inputProps} />
+              {sg.list}
               <button className="btn btn-primary" type="submit">ค้นหา</button>
             </div>
           </form>
@@ -70,7 +74,7 @@ export default function CatalogPage() {
           <div className="mb-3">
             <label htmlFor="sort" className="form-label fw-semibold">เรียงตาม</label>
             <select id="sort" className="form-select" value={sort} onChange={(e) => update({ sort: e.target.value })}>
-              {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              {SORTS.filter((s) => q || s.value !== 'relevance').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           </div>
           {(q || category) && <button className="btn btn-outline-secondary w-100" onClick={() => setParams(new URLSearchParams())}>ล้างตัวกรอง</button>}

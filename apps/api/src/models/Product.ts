@@ -16,6 +16,8 @@ const ProductSchema = new Schema(
     // Where the data came from: Owner's Drive PDF or a fictional sample item.
     dataSource: { type: String, enum: ['owner-pdf', 'fictional'], required: true, default: 'owner-pdf' },
     specs: { type: [String], default: [] },
+    // Extra search words/aliases set in Admin (e.g. Thai names, common misspellings). Used by services/search.ts.
+    searchKeywords: { type: [{ type: String, trim: true, maxlength: 60 }], default: [], validate: (v: string[]) => v.length <= 30 },
     isActive: { type: Boolean, default: true },
     deletedAt: { type: Date, default: null },
   },

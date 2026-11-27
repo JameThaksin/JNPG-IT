@@ -2,12 +2,14 @@ import { Types } from 'mongoose';
 import { z } from 'zod';
 import { Category } from '../models/Category.js';
 import { Product } from '../models/Product.js';
+import { MAX_QUERY_LEN, searchProductIds } from './search.js';
 
 export const ProductQuerySchema = z
   .object({
-    q: z.string().trim().max(100).optional(),
+    q: z.string().trim().max(MAX_QUERY_LEN).optional(),
     category: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(60).optional(),
-    sort: z.enum(['name', 'price_asc', 'price_desc', 'newest']).default('name'),
+    // Default: relevance when searching, otherwise name.
+    sort: z.enum(['relevance', 'name', 'price_asc', 'price_desc', 'newest']).optional(),
     page: z.coerce.number().int().min(1).max(1000).default(1),
     limit: z.coerce.number().int().min(1).max(48).default(12),
   })
@@ -22,9 +24,6 @@ const SORTS = {
   newest: { createdAt: -1 },
 } as const;
 
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 export interface CategoryDto { id: string; name: string; slug: string; description: string; productCount: number }
 
@@ -54,19 +53,27 @@ export async function listProducts(query: ProductQuery) {
     if (!cat) return { items: [] as ProductDto[], page: query.page, limit: query.limit, total: 0, totalPages: 0 };
     filter.categoryId = cat._id;
   }
-  if (query.q) {
-    const rx = new RegExp(escapeRegex(query.q), 'i');
-    filter.$or = [{ name: rx }, { brand: rx }, { sku: rx }, { description: rx }];
+  type Populated = { categoryId: { _id: Types.ObjectId; name: string; slug: string } | null };
+  let total: number;
+  let docs: Awaited<ReturnType<typeof pageQuery>>;
+  function pageQuery(f: Record<string, unknown>) {
+    return Product.find(f).populate<Populated>('categoryId', 'name slug').lean();
   }
-  const [total, docs] = await Promise.all([
-    Product.countDocuments(filter),
-    Product.find(filter)
-      .sort(SORTS[query.sort])
-      .skip((query.page - 1) * query.limit)
-      .limit(query.limit)
-      .populate<{ categoryId: { _id: Types.ObjectId; name: string; slug: string } | null }>('categoryId', 'name slug')
-      .lean(),
-  ]);
+  if (query.q) {
+    // Smart search (services/search.ts): ranked ids, then fetch only this page's documents.
+    const ids = await searchProductIds(query.q, { categoryId: filter.categoryId as Types.ObjectId | undefined, sort: query.sort ?? 'relevance' });
+    total = ids.length;
+    const pageIds = ids.slice((query.page - 1) * query.limit, query.page * query.limit);
+    const found = await pageQuery({ _id: { $in: pageIds.map((id) => new Types.ObjectId(id)) }, isActive: true });
+    const byId = new Map(found.map((d) => [String(d._id), d]));
+    docs = pageIds.flatMap((id) => byId.get(id) ?? []);
+  } else {
+    const sort = SORTS[query.sort && query.sort !== 'relevance' ? query.sort : 'name'];
+    [total, docs] = await Promise.all([
+      Product.countDocuments(filter),
+      pageQuery(filter).sort(sort).skip((query.page - 1) * query.limit).limit(query.limit),
+    ]);
+  }
   const items: ProductDto[] = docs.map((p) => ({
     id: String(p._id), sku: p.sku, name: p.name, brand: p.brand, description: p.description,
     priceSatang: p.priceSatang, stock: p.stock, inStock: p.stock > 0, imageUrl: p.imageFileId ? `/api/images/${String(p.imageFileId)}` : '', specs: p.specs ?? [], dataSource: p.dataSource ?? 'owner-pdf',

@@ -1,9 +1,10 @@
+import { IReceipt } from './AdminIcons';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ORDER_STATUS_TH, type Order, type OrderStatus } from '../api/client';
 import { Loading } from '../components/Status';
 import { useAdmin } from './auth';
-import { errText, Pager, thb } from './shared';
+import { errText, Pager, thb , PageHeader } from './shared';
 
 interface Row { orderNo: string; status: OrderStatus; totalSatang: number; itemCount: number; createdAt: string; customer: string }
 const NEXT: Record<OrderStatus, OrderStatus[]> = { pending: ['confirmed', 'cancelled'], confirmed: ['shipped', 'cancelled'], shipped: ['completed'], completed: [], cancelled: [] };
@@ -25,7 +26,7 @@ function Detail({ orderNo, onChanged }: { orderNo: string; onChanged: () => void
       </div>
       <div className="small text-soft mb-2">{new Date(o.createdAt).toLocaleString('th-TH')} · คำสั่งซื้อจำลอง</div>
       <div className="row g-3">
-        <div className="col-md-8"><table className="table table-dark table-sm mb-0"><thead><tr><th>สินค้า (ณ เวลาสั่ง)</th><th className="text-end">ราคา</th><th className="text-end">จำนวน</th><th className="text-end">รวม</th></tr></thead>
+        <div className="col-md-8"><table className="table table-sm mb-0"><thead><tr><th>สินค้า (ณ เวลาสั่ง)</th><th className="text-end">ราคา</th><th className="text-end">จำนวน</th><th className="text-end">รวม</th></tr></thead>
           <tbody>{o.items.map((i) => <tr key={i.sku}><td>{i.name}<div className="small text-soft">{i.sku}</div></td><td className="text-end">{thb(i.priceSatang)}</td><td className="text-end">{i.qty}</td><td className="text-end">{thb(i.lineTotalSatang)}</td></tr>)}</tbody>
           <tfoot><tr><th colSpan={3} className="text-end">ยอดรวม</th><th className="text-end">{thb(o.totalSatang)}</th></tr></tfoot></table></div>
         <div className="col-md-4 small">
@@ -53,20 +54,21 @@ export default function OrdersPage() {
   const set = (k: string, v: string) => { const n = new URLSearchParams(params); if (v) n.set(k, v); else n.delete(k); if (k !== 'view' && k !== 'page') n.delete('page'); setParams(n); };
   return (
     <div>
-      <h1 className="admin-title">Orders</h1>
+      <PageHeader title="Order Management" sub="Manage orders · คำสั่งซื้อจำลอง ไม่มีการชำระเงินจริง" />
       {view && <Detail orderNo={view} onChanged={load} />}
       <div className="d-flex flex-wrap gap-1 mb-3">
         {['', 'pending', 'confirmed', 'shipped', 'completed', 'cancelled'].map((s) => <button key={s || 'all'} className={`btn btn-sm ${status === s ? 'btn-info' : 'btn-outline-info'}`} onClick={() => set('status', s)}>{s ? ORDER_STATUS_TH[s as OrderStatus] : 'ทั้งหมด'}</button>)}
       </div>
       {err && <div className="alert alert-danger small">{err}</div>}
-      {!page ? <Loading /> : page.data.length === 0 ? <p className="text-soft">ยังไม่มีคำสั่งซื้อ</p> : (
+      {!page ? <Loading /> : page.data.length === 0 ? <div className="card adm-empty" data-testid="orders-empty"><IReceipt size={28} /><span>ยังไม่มีคำสั่งซื้อ</span></div> : (
         <>
-          <div className="table-responsive"><table className="table table-dark table-hover align-middle admin-table" data-testid="admin-orders">
-            <thead><tr><th>Order ID</th><th>วันที่</th><th>ลูกค้า</th><th className="text-end">ชิ้น</th><th className="text-end">ยอดรวม</th><th>สถานะ</th></tr></thead>
+          <div className="table-responsive"><table className="table table-hover align-middle admin-table" data-testid="admin-orders">
+            <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th className="text-end">Items</th><th className="text-end">Total</th><th>Status</th><th className="text-end">Action</th></tr></thead>
             <tbody>{page.data.map((o) => (
               <tr key={o.orderNo} role="button" onClick={() => set('view', o.orderNo)} className={view === o.orderNo ? 'table-active' : ''}>
                 <td className="small">{o.orderNo}</td><td className="small">{new Date(o.createdAt).toLocaleString('th-TH')}</td><td>{o.customer}</td>
                 <td className="text-end">{o.itemCount}</td><td className="text-end">{thb(o.totalSatang)}</td><td><span className={`badge text-bg-${BADGE[o.status]}`}>{ORDER_STATUS_TH[o.status]}</span></td>
+                <td className="text-end"><button type="button" className="adm-link" onClick={(e) => { e.stopPropagation(); set('view', o.orderNo); }}>View</button></td>
               </tr>
             ))}</tbody>
           </table></div>

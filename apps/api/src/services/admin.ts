@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { Category } from '../models/Category.js';
+import { invalidateSearchIndex } from './search.js';
 import { Order, ORDER_STATUSES } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Promotion } from '../models/Promotion.js';
@@ -89,7 +90,7 @@ export const AdminProductQuery = z.object({
 }).strict();
 
 const productAdminDto = (p: Record<string, any>) => ({
-  id: String(p._id), sku: p.sku, name: p.name, brand: p.brand, description: p.description, specs: p.specs ?? [],
+  id: String(p._id), sku: p.sku, name: p.name, brand: p.brand, description: p.description, specs: p.specs ?? [], searchKeywords: p.searchKeywords ?? [],
   priceSatang: p.priceSatang, stock: p.stock, isActive: p.isActive, dataSource: p.dataSource,
   imageFileId: p.imageFileId ? String(p.imageFileId) : null, imageUrl: imgUrl(p.imageFileId),
   category: p.categoryId && typeof p.categoryId === 'object' && 'name' in p.categoryId ? { id: String(p.categoryId._id), name: p.categoryId.name, slug: p.categoryId.slug } : null,
@@ -122,6 +123,7 @@ const ProductBody = z.object({
   brand: z.string().trim().min(1).max(60),
   description: z.string().trim().min(1).max(2000),
   specs: z.array(z.string().trim().min(1).max(200)).max(30).default([]),
+  searchKeywords: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   priceSatang: z.number().int().min(1).max(10_000_000),
   stock: z.number().int().min(0).max(1_000_000),
   categoryId: z.string().regex(/^[a-f0-9]{24}$/),
@@ -139,6 +141,7 @@ export async function adminCreateProduct(body: z.infer<typeof ProductCreate>) {
   await assertCategory(body.categoryId);
   const imageFileId = await assertImage(body.imageFileId);
   const doc = await Product.create({ ...body, categoryId: new Types.ObjectId(body.categoryId), imageFileId, dataSource: 'owner-pdf', isActive: true }).catch(dupSku);
+  invalidateSearchIndex();
   return adminGetProduct(String(doc._id));
 }
 
@@ -150,6 +153,7 @@ export async function adminUpdateProduct(id: string, body: z.infer<typeof Produc
   if (body.stock !== undefined) update.$inc = { inventoryRevision: 1 };
   const r = await Product.updateOne({ _id: oid(id) }, update, { runValidators: true }).catch(dupSku);
   if (r.matchedCount === 0) throw new ShopError(404, 'NOT_FOUND', 'Product not found');
+  invalidateSearchIndex();
   return adminGetProduct(id);
 }
 
@@ -157,6 +161,7 @@ export async function adminUpdateProduct(id: string, body: z.infer<typeof Produc
 export async function adminArchiveProduct(id: string, archived: boolean) {
   const r = await Product.updateOne({ _id: oid(id) }, { $set: { isActive: !archived, deletedAt: archived ? new Date() : null } });
   if (r.matchedCount === 0) throw new ShopError(404, 'NOT_FOUND', 'Product not found');
+  invalidateSearchIndex();
   return adminGetProduct(id);
 }
 
@@ -167,6 +172,7 @@ const CategoryBody = z.object({
   description: z.string().trim().max(300).default(''),
   sortOrder: z.number().int().min(0).max(1000).default(0),
   isActive: z.boolean().default(true),
+  searchAliases: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
 }).strict();
 export const CategoryCreate = CategoryBody;
 export const CategoryUpdate = CategoryBody.partial().strict();
@@ -175,18 +181,20 @@ const dupSlug = (e: unknown) => { if ((e as { code?: number }).code === 11000) t
 export async function adminListCategories() {
   return Category.aggregate([
     { $lookup: { from: 'products', localField: '_id', foreignField: 'categoryId', as: 'p' } },
-    { $project: { _id: 0, id: { $toString: '$_id' }, name: 1, slug: 1, description: 1, sortOrder: 1, isActive: 1,
+    { $project: { _id: 0, id: { $toString: '$_id' }, name: 1, slug: 1, description: 1, sortOrder: 1, isActive: 1, searchAliases: { $ifNull: ['$searchAliases', []] },
       activeProducts: { $size: { $filter: { input: '$p', cond: '$$this.isActive' } } }, totalProducts: { $size: '$p' } } },
     { $sort: { sortOrder: 1, name: 1 } },
   ]);
 }
 export async function adminCreateCategory(body: z.infer<typeof CategoryCreate>) {
   const c = await Category.create(body).catch(dupSlug);
+  invalidateSearchIndex();
   return { id: String(c._id) };
 }
 export async function adminUpdateCategory(id: string, body: z.infer<typeof CategoryUpdate>) {
   const r = await Category.updateOne({ _id: oid(id) }, { $set: body }, { runValidators: true }).catch(dupSlug);
   if (r.matchedCount === 0) throw new ShopError(404, 'NOT_FOUND', 'Category not found');
+  invalidateSearchIndex();
   return { id };
 }
 /** Refuses while any product (active or archived) still references the category. */
@@ -196,6 +204,7 @@ export async function adminDeleteCategory(id: string) {
   if (refs > 0) throw new ShopError(409, 'CATEGORY_IN_USE', `หมวดหมู่นี้ยังมีสินค้า ${refs} รายการ ย้ายสินค้าหรือปิดการใช้งานหมวดหมู่แทน`, { products: refs });
   const r = await Category.deleteOne({ _id });
   if (r.deletedCount === 0) throw new ShopError(404, 'NOT_FOUND', 'Category not found');
+  invalidateSearchIndex();
 }
 
 /* ---------------- Promotions ---------------- */

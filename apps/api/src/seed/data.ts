@@ -6,7 +6,7 @@
 
 export type DataSource = 'owner-pdf' | 'fictional';
 
-export interface SeedCategory { slug: string; name: string; description: string; sortOrder: number }
+export interface SeedCategory { slug: string; name: string; description: string; sortOrder: number; searchAliases: string[] }
 export interface SeedProduct {
   sku: string; name: string; brand: string; category: string;
   priceSatang: number; stock: number; description: string; specs: string[];
@@ -16,11 +16,11 @@ export interface SeedProduct {
 }
 
 export const categories: SeedCategory[] = [
-  { slug: 'monitors', name: 'Monitors', description: 'จอมอนิเตอร์สำหรับทำงานและเล่นเกม', sortOrder: 1 },
-  { slug: 'mice', name: 'Mice', description: 'เมาส์เกมมิ่งและเมาส์ไร้สาย', sortOrder: 2 },
-  { slug: 'keyboards', name: 'Keyboards', description: 'คีย์บอร์ดเมมเบรนและแมคคานิคอล', sortOrder: 3 },
-  { slug: 'headsets', name: 'Headsets', description: 'หูฟังเกมมิ่งและหูฟังอินเอียร์', sortOrder: 4 },
-  { slug: 'microphones', name: 'Microphones', description: 'ไมโครโฟนสำหรับสตรีมและประชุมออนไลน์', sortOrder: 5 },
+  { slug: 'monitors', name: 'Monitors', description: 'จอมอนิเตอร์สำหรับทำงานและเล่นเกม', sortOrder: 1, searchAliases: ['จอ', 'หน้าจอ', 'จอคอม', 'จอมอนิเตอร์', 'มอนิเตอร์', 'monitor', 'display', 'screen'] },
+  { slug: 'mice', name: 'Mice', description: 'เมาส์เกมมิ่งและเมาส์ไร้สาย', sortOrder: 2, searchAliases: ['เมาส์', 'เม้าส์', 'เม้า', 'เมาท์', 'mouse', 'mice', 'gaming mouse'] },
+  { slug: 'keyboards', name: 'Keyboards', description: 'คีย์บอร์ดเมมเบรนและแมคคานิคอล', sortOrder: 3, searchAliases: ['คีย์บอร์ด', 'แป้นพิมพ์', 'keyboard', 'mechanical keyboard', 'แมคคานิคอล'] },
+  { slug: 'headsets', name: 'Headsets', description: 'หูฟังเกมมิ่งและหูฟังอินเอียร์', sortOrder: 4, searchAliases: ['หูฟัง', 'เฮดเซ็ต', 'เฮดโฟน', 'headset', 'headphone', 'headphones', 'earphone'] },
+  { slug: 'microphones', name: 'Microphones', description: 'ไมโครโฟนสำหรับสตรีมและประชุมออนไลน์', sortOrder: 5, searchAliases: ['ไมค์', 'ไมโครโฟน', 'microphone', 'mic'] },
 ];
 
 const p = (

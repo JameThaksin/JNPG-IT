@@ -16,6 +16,7 @@
     "images:cutouts:rollback": "tsx src/seed/cutouts.ts --rollback",
     "admin:create": "tsx src/seed/createAdmin.ts",
     "db:validators": "tsx src/seed/validators.ts",
+    "db:search-aliases": "tsx src/seed/searchAliases.ts",
     "e2e:screens": "node --import tsx src/seed/e2eScreens.ts"
   },
   "dependencies": {

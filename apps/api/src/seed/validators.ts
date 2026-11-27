@@ -17,9 +17,10 @@ export const VALIDATORS: Record<string, object> = {
     sku: { bsonType: 'string', pattern: '^[A-Z0-9-]{3,40}$' }, name: str(120, 1), brand: str(60, 1), description: str(2000, 1),
     priceSatang: { ...int, minimum: 1, maximum: 10000000 }, stock: { ...int, minimum: 0, maximum: 1000000 },
     categoryId: oid, imageFileId: { bsonType: ['objectId', 'null'] }, isActive: { bsonType: 'bool' },
-    dataSource: { enum: ['owner-pdf', 'fictional'] }, specs: { bsonType: 'array', items: { bsonType: 'string' } } } } },
+    dataSource: { enum: ['owner-pdf', 'fictional'] }, specs: { bsonType: 'array', items: { bsonType: 'string' } },
+    searchKeywords: { bsonType: 'array', maxItems: 30, items: str(60, 1) } } } },
   categories: { $jsonSchema: { bsonType: 'object', required: ['name', 'slug'], properties: {
-    name: str(60, 1), slug: { bsonType: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }, isActive: { bsonType: 'bool' } } } },
+    name: str(60, 1), slug: { bsonType: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }, isActive: { bsonType: 'bool' }, searchAliases: { bsonType: 'array', maxItems: 30, items: str(60, 1) } } } },
   promotions: { $jsonSchema: { bsonType: 'object', required: ['key', 'title', 'alt', 'isEnabled', 'sortOrder'], properties: {
     title: str(120, 1), alt: str(200, 1), imageFileId: { bsonType: ['objectId', 'null'] }, isEnabled: { bsonType: 'bool' },
     sortOrder: { ...int, minimum: 0, maximum: 1000 }, linkUrl: { bsonType: 'string', pattern: '^(/\\S*)?$' } } } },

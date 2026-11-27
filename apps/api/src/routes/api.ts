@@ -5,6 +5,7 @@ import { pingDb } from '../config/db.js';
 import { findImage, bucket } from '../services/images.js';
 import { listActivePromotions } from '../services/promotions.js';
 import { getProduct, listCategories, listProducts, ProductQuerySchema } from '../services/catalog.js';
+import { MAX_QUERY_LEN, suggest } from '../services/search.js';
 
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
 const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction) => { fn(req, res, next).catch(next); };
@@ -27,6 +28,15 @@ api.get('/products', wrap(async (req, res) => {
   }
   const result = await listProducts(parsed.data);
   return res.json({ data: result.items, meta: { page: result.page, limit: result.limit, total: result.total, totalPages: result.totalPages } });
+}));
+
+// Autocomplete (same engine as /products?q=). Short cache; input validated as a plain string.
+const SuggestQuery = z.object({ q: z.string().trim().min(1).max(MAX_QUERY_LEN) }).strict();
+api.get('/products/suggest', wrap(async (req, res) => {
+  const parsed = SuggestQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid query' } });
+  res.set('Cache-Control', 'public, max-age=30');
+  return res.json({ data: await suggest(parsed.data.q) });
 }));
 
 const IdParam = z.string().min(1).max(40).regex(/^[A-Za-z0-9-]+$/);

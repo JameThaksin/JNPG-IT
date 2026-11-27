@@ -23,6 +23,7 @@
     "images:cutouts:rollback": "npm run images:cutouts:rollback -w apps/api",
     "admin:create": "npm run admin:create -w apps/api --",
     "db:validators": "npm run db:validators -w apps/api",
+    "db:search-aliases": "npm run db:search-aliases -w apps/api --",
     "e2e:screens": "npm run e2e:screens -w apps/api"
   }
 }

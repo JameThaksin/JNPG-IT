@@ -5,6 +5,7 @@ export interface Product {
   category: { id: string; name: string; slug: string } | null;
 }
 export interface Promotion { id: string; title: string; alt: string; imageUrl: string; linkUrl: string; sortOrder: number }
+export interface Suggestion { sku: string; name: string; brand: string; category: string; imageUrl: string }
 export interface ProductPage { data: Product[]; meta: { page: number; limit: number; total: number; totalPages: number } }
 
 async function getJson<T>(path: string): Promise<T> {
@@ -21,6 +22,8 @@ export const api = {
     return getJson<ProductPage>(`/api/products?${qs.toString()}`);
   },
   promotions: () => getJson<{ data: Promotion[] }>('/api/promotions').then((r) => r.data),
+  suggest: (q: string, signal?: AbortSignal) => fetch(`/api/products/suggest?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' }, signal })
+    .then((r) => (r.ok ? r.json() as Promise<{ data: Suggestion[] }> : { data: [] })).then((r) => r.data),
   product: (idOrSku: string) => getJson<{ data: Product }>(`/api/products/${encodeURIComponent(idOrSku)}`).then((r) => r.data),
 };
 
