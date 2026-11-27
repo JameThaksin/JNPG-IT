@@ -15,7 +15,8 @@ export function createApp(opts: { webDist?: string } = {}) {
   }));
   app.use(compression());
   app.use(express.json({ limit: '100kb' }));
-  app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
+  // Image reads (/api/images/*) are cacheable and excluded: counting them caused 429s after ~20 catalog page views.
+  app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path.startsWith('/images/') }));
   app.use('/api', api);
 
   // Same-origin hosting: serve the built React app when it exists.

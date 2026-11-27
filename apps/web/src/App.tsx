@@ -1,39 +1,39 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import SiteNav from './components/SiteNav';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import ProductPage from './pages/ProductPage';
+import AboutPage from './pages/AboutPage';
+
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 50);
+    return () => window.clearTimeout(t);
+  }, [pathname, hash]);
+  return null;
+}
 
 export default function App() {
   return (
     <div className="d-flex flex-column min-vh-100">
-      <nav className="navbar navbar-expand-md navbar-dark sticky-top">
-        <div className="container">
-          <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold" to="/"><img src="/brand/logo.jpg" alt="JNPG IT logo" className="brand-logo" width={60} height={40} />JNPG IT</Link>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
-            aria-controls="nav" aria-label="Toggle navigation"
-            onClick={() => document.getElementById('nav')?.classList.toggle('show')}>
-            <span className="navbar-toggler-icon" />
-          </button>
-          <div className="collapse navbar-collapse" id="nav">
-            <ul className="navbar-nav ms-auto">
-              <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
-              <li className="nav-item"><NavLink className="nav-link" to="/products">Products</NavLink></li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+      <ScrollToHash />
+      <SiteNav />
       <main className="flex-grow-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<CatalogPage />} />
           <Route path="/products/:id" element={<ProductPage />} />
-          <Route path="*" element={<div className="container py-5"><h1 className="h3">Page not found</h1><Link to="/">Go home</Link></div>} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<div className="container py-5"><h1 className="h3">ไม่พบหน้านี้</h1><Link to="/">กลับหน้าแรก</Link></div>} />
         </Routes>
       </main>
       <footer className="footer py-4 mt-5">
-        <div className="container small d-flex flex-column flex-md-row justify-content-between gap-2">
-          <span>© 2026 JNPG IT · เว็บไซต์จำลองสำหรับโครงงานวิชา Database Systems and Big Data ไม่มีการขายสินค้าจริง</span>
-          <span>ราคาและสต็อกเป็นข้อมูลสมมติ</span>
+        <div className="container-xxl small d-flex flex-column flex-md-row justify-content-between gap-2">
+          <span>© 2026 JNPG IT. All rights reserved.</span>
+          <Link to="/about" className="footer-link">เกี่ยวกับเว็บไซต์นี้</Link>
         </div>
       </footer>
     </div>

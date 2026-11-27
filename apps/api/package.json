@@ -11,7 +11,9 @@
     "seed": "tsx src/seed/run.ts",
     "test": "node --import tsx --test test/*.test.ts",
     "images:import": "tsx src/seed/images.ts",
-    "test:unit": "node --import tsx --test test/*.unit.test.ts"
+    "test:unit": "node --import tsx --test test/*.unit.test.ts",
+    "images:cutouts": "tsx src/seed/cutouts.ts",
+    "images:cutouts:rollback": "tsx src/seed/cutouts.ts --rollback"
   },
   "dependencies": {
     "compression": "^1.7.5",

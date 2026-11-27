@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Promotion } from '../api/client';
+import { ChevronLeft, ChevronRight } from './Icons';
 
 export const SLIDE_INTERVAL_MS = 5000;
 
@@ -67,10 +68,11 @@ export default function PromoCarousel() {
           );
         })}
       </div>
+      <div className="promo-fade" aria-hidden="true" />
       {multi && (
         <>
-          <button type="button" className="promo-btn promo-prev" aria-label="สไลด์ก่อนหน้า" onClick={() => go(index - 1)}>‹</button>
-          <button type="button" className="promo-btn promo-next" aria-label="สไลด์ถัดไป" onClick={() => go(index + 1)}>›</button>
+          <button type="button" className="promo-btn promo-prev" aria-label="สไลด์ก่อนหน้า" onClick={() => go(index - 1)}><ChevronLeft /></button>
+          <button type="button" className="promo-btn promo-next" aria-label="สไลด์ถัดไป" onClick={() => go(index + 1)}><ChevronRight /></button>
           <div className="promo-dots">
             {slides.map((s, i) => (
               <button type="button" key={s.id} aria-label={`ไปยังสไลด์ ${i + 1}`} aria-current={i === index} onClick={() => go(i)} />

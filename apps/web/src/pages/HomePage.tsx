@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, categoryIcon, type Category, type Product } from '../api/client';
+import { api, type Category, type Product } from '../api/client';
 import ProductCard from '../components/ProductCard';
 import PromoCarousel from '../components/PromoCarousel';
 import { ErrorBox, Loading } from '../components/Status';
+import { ArrowRight, CategoryIcon, SearchIcon } from '../components/Icons';
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -15,8 +16,8 @@ export default function HomePage() {
 
   const load = () => {
     setLoading(true); setError('');
-    Promise.all([api.categories(), api.products({ sort: 'price_desc', limit: 8 })])
-      .then(([c, p]) => { setCategories(c); setFeatured(p.data); })
+    Promise.all([api.categories(), api.products({ sort: 'price_desc', limit: 16 })])
+      .then(([c, p]) => { setCategories(c); setFeatured(p.data.filter((x) => x.dataSource !== 'fictional').slice(0, 10)); })
       .catch(() => setError('โหลดข้อมูลร้านค้าไม่สำเร็จ กรุณาลองใหม่'))
       .finally(() => setLoading(false));
   };
@@ -24,50 +25,61 @@ export default function HomePage() {
 
   return (
     <>
-      <header className="hero">
-        <div className="container">
-          <div className="row align-items-center g-4 g-lg-5">
-            <div className="col-lg-6">
-              <span className="badge badge-demo mb-3">เว็บไซต์จำลองสำหรับโครงงาน · ข้อมูลราคาเป็นข้อมูลสมมติ</span>
-              <h1 className="display-4">Upgrade <span className="grad">Your Setup.</span></h1>
-              <p className="lead text-soft my-3">จอ เมาส์ คีย์บอร์ด หูฟัง และไมโครโฟน ครบในที่เดียวที่ JNPG IT</p>
-              <form className="d-flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); navigate(`/products?q=${encodeURIComponent(q.trim())}`); }}>
-                <input className="form-control form-control-lg" type="search" placeholder="ค้นหาสินค้า…" aria-label="ค้นหาสินค้า" value={q} onChange={(e) => setQ(e.target.value)} />
-                <button className="btn btn-primary btn-lg" type="submit">ค้นหา</button>
-              </form>
+      <header className="hero-x" id="promotions">
+        <div className="hero-x-bg" aria-hidden="true"><span className="hero-glow" /><span className="hero-stripes" /></div>
+        <div className="container-xxl hero-x-grid">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-bar" aria-hidden="true" />GEAR UP. GAME ON.</p>
+            <h1 className="hero-title">
+              <span className="t-silver">UPGRADE</span>
+              <span className="t-blue">YOUR SETUP.</span>
+            </h1>
+            <div className="slogan">
+              <p className="s-line s1"><span className="t-gold">ของแรงไม่ได้มีไว้โชว์</span></p>
+              <p className="s-line s2"><span className="t-gold">แต่มีไว้ให้คุณ</span> <span className="t-cyan">แบกทีมได้ทุกตา</span></p>
+              <p className="s-line s3"><span className="s-banner"><span>จบครบที่ JNPG IT</span></span><span className="s-slashes" aria-hidden="true" /></p>
             </div>
-            <div className="col-lg-6"><PromoCarousel /></div>
+            <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); navigate(`/products?q=${encodeURIComponent(q.trim())}`); }}>
+              <label className="hero-search-field">
+                <SearchIcon size={20} />
+                <span className="visually-hidden">ค้นหาสินค้า</span>
+                <input type="search" placeholder="ค้นหาอุปกรณ์คู่ใจของคุณ..." value={q} onChange={(e) => setQ(e.target.value)} />
+              </label>
+              <button className="btn btn-glow" type="submit">ค้นหา</button>
+            </form>
           </div>
+          <div className="hero-media"><PromoCarousel /></div>
         </div>
       </header>
 
-      <div className="container py-5">
+      <div className="container-xxl py-5">
         {error && <ErrorBox message={error} onRetry={load} />}
         {loading ? <Loading /> : !error && (
           <>
-            <h2 className="h4 mb-3">เลือกตามหมวดหมู่</h2>
-            <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
+            <div className="section-head">
+              {/* No sales data exists yet, so "สินค้าขายดี" would be unsupported; use "สินค้าแนะนำ". */}
+              <h2 className="section-title">สินค้าแนะนำ</h2>
+              <Link to="/products" className="see-all">ดูทั้งหมด <ArrowRight /></Link>
+            </div>
+            {featured.length === 0 ? <p className="text-soft">ยังไม่มีสินค้า</p> : (
+              <div className="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 g-lg-4 mb-5">
+                {featured.map((p) => <div className="col" key={p.id}><ProductCard product={p} /></div>)}
+              </div>
+            )}
+            <div className="section-head"><h2 className="section-title">เลือกตามหมวดหมู่</h2></div>
+            <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
               {categories.map((c) => (
                 <div className="col" key={c.id}>
                   <Link to={`/products?category=${c.slug}`} className="card category-tile h-100 text-center text-decoration-none">
                     <div className="card-body">
-                      <div className="fs-1" aria-hidden="true">{categoryIcon(c.slug)}</div>
-                      <div className="fw-semibold text-light">{c.name}</div>
+                      <CategoryIcon slug={c.slug} className="cat-icon" />
+                      <div className="fw-semibold text-light mt-2">{c.name}</div>
                       <div className="text-soft small">{c.productCount} รายการ</div>
                     </div>
                   </Link>
                 </div>
               ))}
             </div>
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h2 className="h4 mb-0">สินค้าแนะนำ</h2>
-              <Link to="/products" className="btn btn-outline-info btn-sm">ดูสินค้าทั้งหมด</Link>
-            </div>
-            {featured.length === 0 ? <p className="text-soft">ยังไม่มีสินค้า</p> : (
-              <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-                {featured.map((p) => <div className="col" key={p.id}><ProductCard product={p} /></div>)}
-              </div>
-            )}
           </>
         )}
       </div>

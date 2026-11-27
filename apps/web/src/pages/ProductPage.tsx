@@ -11,16 +11,16 @@ export default function ProductPage() {
 
   useEffect(() => {
     setProduct(null); setError('');
-    api.product(id).then(setProduct).catch(() => setError('Product not found.'));
+    api.product(id).then(setProduct).catch(() => setError('ไม่พบสินค้านี้'));
   }, [id]);
 
-  if (error) return <div className="container py-5"><ErrorBox message={error} /><Link to="/products">Back to products</Link></div>;
+  if (error) return <div className="container py-5"><ErrorBox message={error} /><Link to="/products">กลับไปหน้าสินค้า</Link></div>;
   if (!product) return <Loading />;
   const slug = product.category?.slug;
   return (
     <div className="container py-4">
       <nav aria-label="breadcrumb"><ol className="breadcrumb">
-        <li className="breadcrumb-item"><Link to="/products">Products</Link></li>
+        <li className="breadcrumb-item"><Link to="/products">สินค้า</Link></li>
         {product.category && <li className="breadcrumb-item"><Link to={`/products?category=${slug}`}>{product.category.name}</Link></li>}
         <li className="breadcrumb-item active" aria-current="page">{product.name}</li>
       </ol></nav>

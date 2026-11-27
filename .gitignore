@@ -39,3 +39,5 @@ desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
+*credentials*.env
+__pycache__/

@@ -1,5 +1,5 @@
 // API smoke tests against a REAL MongoDB replica set (no mocks).
-// Requires MONGODB_URI (e.g. the local Docker replica set); uses database `itps_test_smoke`.
+// Requires MONGODB_URI (local replica set or Atlas); uses database `jnpg_test_smoke`, which it drops before and after.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -10,15 +10,25 @@ import { seed } from '../src/seed/run.js';
 import { importImages } from '../src/seed/images.js';
 
 const uri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true';
+const TEST_DB = 'jnpg_test_smoke';
 const app = createApp();
 
-before(async () => {
-  await connectDb(uri, 'jnpg_test_smoke');
+// Safety guard: refuse to drop anything unless connected to a *_test* database (never jnpg_dev / jnpg_prod).
+async function dropTestDatabase() {
+  const name = mongoose.connection.name;
+  if (name !== TEST_DB || !/_test(_|$)/.test(name)) {
+    throw new Error(`Refusing to drop database "${name}": tests may only drop a *_test* database`);
+  }
   await mongoose.connection.dropDatabase();
+}
+
+before(async () => {
+  await connectDb(uri, TEST_DB);
+  await dropTestDatabase();
   await seed();
   await importImages();
 });
-after(async () => { await mongoose.connection.dropDatabase(); await disconnectDb(); });
+after(async () => { await dropTestDatabase(); await disconnectDb(); });
 
 test('GET /api/health reports db up', async () => {
   const res = await request(app).get('/api/health').expect(200);

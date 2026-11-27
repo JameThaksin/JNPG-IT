@@ -24,7 +24,7 @@ export function sniffImageType(buf: Buffer): 'image/jpeg' | 'image/png' | 'image
  * Store a file once. `sourceKey` makes it idempotent: if a file with the same key
  * already exists, its id is returned and nothing is written.
  */
-export async function storeImageOnce(filePath: string, sourceKey: string): Promise<{ id: Types.ObjectId; created: boolean }> {
+export async function storeImageOnce(filePath: string, sourceKey: string, extraMeta: Record<string, unknown> = {}): Promise<{ id: Types.ObjectId; created: boolean }> {
   const b = bucket();
   const existing = await b.find({ 'metadata.sourceKey': sourceKey }).limit(1).next();
   if (existing) return { id: existing._id as Types.ObjectId, created: false };
@@ -34,7 +34,7 @@ export async function storeImageOnce(filePath: string, sourceKey: string): Promi
   const contentType = sniffImageType(data);
   if (!contentType) throw new Error(`${path.basename(filePath)}: not a JPEG, PNG or WebP image`);
 
-  const upload = b.openUploadStream(path.basename(filePath), { metadata: { sourceKey, contentType } });
+  const upload = b.openUploadStream(path.basename(filePath), { metadata: { ...extraMeta, sourceKey, contentType } });
   await new Promise<void>((resolve, reject) => { upload.once('finish', () => resolve()).once('error', reject); upload.end(data); });
   return { id: upload.id as Types.ObjectId, created: true };
 }

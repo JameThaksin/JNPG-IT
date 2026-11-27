@@ -18,6 +18,8 @@
     "seed": "npm run seed -w apps/api",
     "test": "npm run test -w apps/api",
     "images:import": "npm run images:import -w apps/api",
-    "test:unit": "npm run test:unit -w apps/api"
+    "test:unit": "npm run test:unit -w apps/api",
+    "images:cutouts": "npm run images:cutouts -w apps/api",
+    "images:cutouts:rollback": "npm run images:cutouts:rollback -w apps/api"
   }
 }

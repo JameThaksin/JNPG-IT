@@ -27,5 +27,3 @@ export const api = {
 export const formatTHB = (satang: number) =>
   new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', minimumFractionDigits: 0 }).format(satang / 100);
 
-const ICONS: Record<string, string> = { monitors: '🖥️', mice: '🖱️', keyboards: '⌨️', headsets: '🎧', microphones: '🎙️' };
-export const categoryIcon = (slug?: string) => (slug && ICONS[slug]) || '🧩';
