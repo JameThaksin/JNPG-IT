@@ -9,11 +9,15 @@ import { auth } from './routes/auth.js';
 import { admin } from './routes/admin.js';
 import { shop } from './routes/shop.js';
 import { apiErrors } from './routes/util.js';
+import { betaGate } from './betaGate.js';
 
 export function createApp(opts: { webDist?: string } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  // Internal beta: whole site behind HTTP Basic auth when BETA_GATE_USER/BETA_GATE_PASSWORD are set (no-op otherwise).
+  const gate = betaGate(process.env);
+  if (gate) app.use(gate);
   app.use(helmet({
     contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:'], 'script-src': ["'self'"] } },
   }));

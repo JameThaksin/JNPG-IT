@@ -17,6 +17,7 @@
     "admin:create": "tsx src/seed/createAdmin.ts",
     "db:validators": "tsx src/seed/validators.ts",
     "db:search-aliases": "tsx src/seed/searchAliases.ts",
+    "db:clone-beta": "tsx src/seed/cloneBeta.ts",
     "e2e:screens": "node --import tsx src/seed/e2eScreens.ts"
   },
   "dependencies": {

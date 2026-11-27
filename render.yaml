@@ -1,19 +1,27 @@
-# Render Blueprint: one same-origin Node web service (API + built React app).
-# Secrets are NOT stored here: set MONGODB_URI in the Render dashboard (sync: false).
+# Render Blueprint (Free plan): one same-origin Node web service (API + built React app) for the INTERNAL BETA.
+# Secrets are NOT stored here: set them in the Render dashboard (sync: false). The site is private behind
+# HTTP Basic auth (BETA_GATE_USER / BETA_GATE_PASSWORD) and uses its own database jnpg_beta.
 services:
   - type: web
-    name: jnpg-it
+    name: jnpg-it-beta
     runtime: node
     plan: free
+    region: singapore
+    branch: main
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
+    autoDeploy: false
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: "22"
       - key: MONGODB_DB_NAME
-        value: jnpg_prod
+        value: jnpg_beta
       - key: MONGODB_URI
+        sync: false
+      - key: BETA_GATE_USER
+        sync: false
+      - key: BETA_GATE_PASSWORD
         sync: false
