@@ -30,7 +30,7 @@ export default function LoginPage() {
         <label className="form-label" htmlFor="admin-password">รหัสผ่าน</label>
         <input id="admin-password" type="password" className="form-control mb-3" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         {error && <div className="alert alert-danger small py-2" role="alert" data-testid="login-error">{error}</div>}
-        <button className="btn btn-glow w-100" disabled={busy || !username || !password}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
+        <button type="submit" className="btn btn-glow w-100" disabled={busy || !username || !password}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
       </form>
     </div>
   );

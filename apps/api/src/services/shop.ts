@@ -144,7 +144,9 @@ export async function checkout(cartId: string, input: CheckoutInput) {
     return { order: orderDto(created!), duplicate: false };
   } catch (e) {
     // A concurrent double-submit with the same key loses on the unique index: return the winner.
-    if ((e as { code?: number }).code === 11000) {
+    // It can also lose earlier: the winner committed and emptied the cart first (CART_EMPTY / stock error).
+    const code = (e as { code?: number | string }).code;
+    if (code === 11000 || code === 'CART_EMPTY' || code === 'INSUFFICIENT_STOCK') {
       const o = await Order.findOne({ idempotencyKey: input.idempotencyKey }).lean();
       if (o && o.cartId === cartId) return { order: orderDto(o), duplicate: true };
     }

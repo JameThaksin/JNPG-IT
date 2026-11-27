@@ -63,14 +63,17 @@ try {
   await p.locator('.hero-search-overlay input').fill('mouse'); await p.locator('.hero-search-overlay .hs-btn').click();
   await p.waitForURL(/\/products\?/); check('hero search navigates', p.url().includes('q=mouse'));
   // auto-advance (5s) to promotion slide
-  await p.goto(base + '/'); await p.waitForSelector('[data-testid=hero-carousel]'); await p.mouse.move(5, 890);
+  const promoResp = p.waitForResponse((r) => r.url().endsWith('/api/promotions'), { timeout: 30000 });
+  await p.goto(base + '/'); await promoResp; await p.waitForSelector('[data-testid=hero-carousel]'); await p.mouse.move(5, 890);
+  const expectedSlides = 1 + ((await (await fetch(base + '/api/promotions')).json()) as { data: unknown[] }).data.length;
+  await p.waitForFunction((n) => Number(document.querySelector('[data-testid=hero-carousel]')?.getAttribute('data-count')) === n, expectedSlides, { timeout: 20000 });
   const count = Number(await hero.getAttribute('data-count'));
   await p.waitForTimeout(5900);
-  check('auto-advance after 5s', count < 2 || (await hero.getAttribute('data-active')) === '1', `slides=${count}`);
+  check('auto-advance after 5s', count >= 2 && count === expectedSlides && (await hero.getAttribute('data-active')) === '1', `slides=${count}`);
   await p.waitForTimeout(800); await shot(p, '02_promotion_slide_desktop');
   check('single set of arrows/dots', (await p.locator('.hc-prev').count()) === (count > 1 ? 1 : 0) && (await p.locator('.hc-dots').count()) === (count > 1 ? 1 : 0));
   // 3 product detail + add to cart
-  const prod = await (await fetch(base + '/api/products?limit=50')).json() as { data: { id: string; stock: number; sku: string }[] };
+  const prod = await (await fetch(base + '/api/products?limit=48')).json() as { data: { id: string; stock: number; sku: string }[] };
   check('>=30 products visible in clone', prod.data.length >= 30, `${prod.data.length}`);
   const inStock = prod.data.find((x) => x.stock >= 3)!;
   await p.goto(`${base}/products/${inStock.id}`); await p.waitForSelector('[data-testid=add-to-cart]');
