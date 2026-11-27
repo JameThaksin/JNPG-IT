@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { api, type Category } from '../api/client';
-import { ChevronDown, SearchIcon } from './Icons';
+import { useCart } from '../state/cart';
+import { CartIcon, ChevronDown, SearchIcon, UserIcon } from './Icons';
 
 /**
- * Navbar per the approved R04-UI design. Only working features are linked:
- * Cart and Login are not built yet (no checkout/auth in this phase), so they are intentionally not shown.
+ * Fixed navbar. Its real height is measured and published as --nav-h so every route
+ * (body padding-top) and in-page anchors (scroll-padding-top) are offset correctly at any width.
  */
 export default function SiteNav() {
   const [open, setOpen] = useState(false);
@@ -13,6 +14,19 @@ export default function SiteNav() {
   const [cats, setCats] = useState<Category[]>([]);
   const loc = useLocation();
   const dd = useRef<HTMLLIElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const { cart } = useCart();
+  const count = cart?.itemCount ?? 0;
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--nav-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(() => { if (!el.querySelector('.navbar-collapse.show')) set(); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => { api.categories().then(setCats).catch(() => setCats([])); }, []);
   useEffect(() => { setOpen(false); setMenu(false); }, [loc.pathname, loc.search, loc.hash]);
@@ -25,10 +39,13 @@ export default function SiteNav() {
   }, [menu]);
 
   return (
-    <nav className="site-nav navbar navbar-expand-lg navbar-dark sticky-top" aria-label="เมนูหลัก">
+    <nav ref={navRef} className="site-nav navbar navbar-expand-lg navbar-dark fixed-top" aria-label="เมนูหลัก">
       <div className="container-xxl site-nav-inner">
         <Link className="navbar-brand site-logo" to="/" aria-label="JNPG IT หน้าแรก">
           <img src="/brand/logo-nav.webp" alt="JNPG IT" width={640} height={402} />
+        </Link>
+        <Link to="/cart" className="icon-btn cart-btn d-lg-none ms-auto me-2" aria-label={`ตะกร้าสินค้า ${count} ชิ้น`}>
+          <CartIcon size={26} /><span className="cart-badge" aria-hidden="true">{count > 99 ? '99+' : count}</span>
         </Link>
         <button className="navbar-toggler" type="button" aria-controls="main-nav" aria-expanded={open} aria-label="เปิด/ปิดเมนู" onClick={() => setOpen((o) => !o)}>
           <span className="navbar-toggler-icon" />
@@ -50,6 +67,11 @@ export default function SiteNav() {
           </ul>
           <div className="site-actions">
             <Link to="/products?focus=search" className="icon-btn" aria-label="ค้นหาสินค้า"><SearchIcon size={24} /></Link>
+            <Link to="/cart" className="icon-btn cart-btn d-none d-lg-inline-flex" aria-label={`ตะกร้าสินค้า ${count} ชิ้น`} data-testid="nav-cart">
+              <CartIcon size={26} />
+              <span className="cart-badge" data-testid="cart-count" aria-hidden="true">{count > 99 ? '99+' : count}</span>
+            </Link>
+            <Link to="/admin/login" className="login-btn"><UserIcon size={20} /> <span>เข้าสู่ระบบ</span></Link>
           </div>
         </div>
       </div>

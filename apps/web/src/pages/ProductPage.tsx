@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, formatTHB, type Product } from '../api/client';
 import ProductImage from '../components/ProductImage';
+import AddToCart from '../components/AddToCart';
 import { ErrorBox, Loading } from '../components/Status';
 
 export default function ProductPage() {
@@ -18,7 +19,7 @@ export default function ProductPage() {
   if (!product) return <Loading />;
   const slug = product.category?.slug;
   return (
-    <div className="container py-4">
+    <div className="container-xxl py-4">
       <nav aria-label="breadcrumb"><ol className="breadcrumb">
         <li className="breadcrumb-item"><Link to="/products">สินค้า</Link></li>
         {product.category && <li className="breadcrumb-item"><Link to={`/products?category=${slug}`}>{product.category.name}</Link></li>}
@@ -36,8 +37,8 @@ export default function ProductPage() {
           <p>{product.description}</p>
           {product.specs.length > 0 && <ul>{product.specs.map((s) => <li key={s}>{s}</li>)}</ul>}
           <p>{product.inStock ? <span className="badge text-bg-success">คงเหลือ {product.stock} ชิ้น</span> : <span className="badge text-bg-secondary">สินค้าหมด</span>}</p>
-          <p className="small text-soft">ราคาและสต็อกเป็นข้อมูลสมมติสำหรับทดสอบ</p>
-          <button className="btn btn-primary btn-lg" disabled title="ตะกร้าและการสั่งซื้อจะพัฒนาในรอบถัดไป">เพิ่มลงตะกร้า (เร็ว ๆ นี้)</button>
+          <p className="small text-soft">ราคาและสต็อกเป็นข้อมูลสมมติสำหรับโครงงาน · คำสั่งซื้อเป็นการจำลอง ไม่มีการชำระเงินจริง</p>
+          <AddToCart product={product} />
         </div>
       </div>
     </div>

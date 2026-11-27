@@ -20,6 +20,8 @@
     "images:import": "npm run images:import -w apps/api",
     "test:unit": "npm run test:unit -w apps/api",
     "images:cutouts": "npm run images:cutouts -w apps/api",
-    "images:cutouts:rollback": "npm run images:cutouts:rollback -w apps/api"
+    "images:cutouts:rollback": "npm run images:cutouts:rollback -w apps/api",
+    "admin:create": "npm run admin:create -w apps/api --",
+    "db:validators": "npm run db:validators -w apps/api"
   }
 }

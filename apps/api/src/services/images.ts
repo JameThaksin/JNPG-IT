@@ -42,3 +42,15 @@ export async function storeImageOnce(filePath: string, sourceKey: string, extraM
 export async function findImage(id: Types.ObjectId) {
   return bucket().find({ _id: id }).limit(1).next();
 }
+
+/** Store an uploaded buffer (admin upload). The type is taken from the bytes, never from the client. */
+export async function storeImageBuffer(data: Buffer, filename: string, declaredType: string | undefined, extraMeta: Record<string, unknown> = {}) {
+  if (data.length === 0 || data.length > MAX_IMAGE_BYTES) throw Object.assign(new Error('Image must be 1 B – 5 MB'), { status: 413 });
+  const contentType = sniffImageType(data);
+  if (!contentType) throw Object.assign(new Error('Only JPEG, PNG or WebP images are accepted'), { status: 415 });
+  if (declaredType && declaredType.split(';')[0].trim().replace('image/jpg', 'image/jpeg') !== contentType) throw Object.assign(new Error('Declared Content-Type does not match the file'), { status: 415 });
+  const safeName = filename.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 80) || 'upload';
+  const upload = bucket().openUploadStream(safeName, { metadata: { ...extraMeta, contentType, uploadedAt: new Date() } });
+  await new Promise<void>((resolve, reject) => { upload.once('finish', () => resolve()).once('error', reject); upload.end(data); });
+  return { id: upload.id as Types.ObjectId, contentType, bytes: data.length };
+}

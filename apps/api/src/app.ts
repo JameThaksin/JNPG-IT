@@ -5,6 +5,10 @@ import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import fs from 'node:fs';
 import { api } from './routes/api.js';
+import { auth } from './routes/auth.js';
+import { admin } from './routes/admin.js';
+import { shop } from './routes/shop.js';
+import { apiErrors } from './routes/util.js';
 
 export function createApp(opts: { webDist?: string } = {}) {
   const app = express();
@@ -17,7 +21,11 @@ export function createApp(opts: { webDist?: string } = {}) {
   app.use(express.json({ limit: '100kb' }));
   // Image reads (/api/images/*) are cacheable and excluded: counting them caused 429s after ~20 catalog page views.
   app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path.startsWith('/images/') }));
+  app.use('/api/auth', auth);
+  app.use('/api/admin', admin);
+  app.use('/api', shop);
   app.use('/api', api);
+  app.use('/api', apiErrors);
 
   // Same-origin hosting: serve the built React app when it exists.
   if (opts.webDist && fs.existsSync(path.join(opts.webDist, 'index.html'))) {

@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api, type Category, type Product } from '../api/client';
 import ProductCard from '../components/ProductCard';
-import PromoCarousel from '../components/PromoCarousel';
+import HeroCarousel from '../components/HeroCarousel';
 import { ErrorBox, Loading } from '../components/Status';
-import { ArrowRight, CategoryIcon, SearchIcon } from '../components/Icons';
+import { ArrowRight, CategoryIcon } from '../components/Icons';
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState('');
-  const navigate = useNavigate();
 
   const load = () => {
     setLoading(true); setError('');
@@ -25,32 +23,7 @@ export default function HomePage() {
 
   return (
     <>
-      <header className="hero-x" id="promotions">
-        <div className="hero-x-bg" aria-hidden="true"><span className="hero-glow" /><span className="hero-stripes" /></div>
-        <div className="container-xxl hero-x-grid">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-bar" aria-hidden="true" />GEAR UP. GAME ON.</p>
-            <h1 className="hero-title">
-              <span className="t-silver">UPGRADE</span>
-              <span className="t-blue">YOUR SETUP.</span>
-            </h1>
-            <div className="slogan">
-              <p className="s-line s1"><span className="t-gold">ของแรงไม่ได้มีไว้โชว์</span></p>
-              <p className="s-line s2"><span className="t-gold">แต่มีไว้ให้คุณ</span> <span className="t-cyan">แบกทีมได้ทุกตา</span></p>
-              <p className="s-line s3"><span className="s-banner"><span>จบครบที่ JNPG IT</span></span><span className="s-slashes" aria-hidden="true" /></p>
-            </div>
-            <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); navigate(`/products?q=${encodeURIComponent(q.trim())}`); }}>
-              <label className="hero-search-field">
-                <SearchIcon size={20} />
-                <span className="visually-hidden">ค้นหาสินค้า</span>
-                <input type="search" placeholder="ค้นหาอุปกรณ์คู่ใจของคุณ..." value={q} onChange={(e) => setQ(e.target.value)} />
-              </label>
-              <button className="btn btn-glow" type="submit">ค้นหา</button>
-            </form>
-          </div>
-          <div className="hero-media"><PromoCarousel /></div>
-        </div>
-      </header>
+      <div className="container-xxl pt-3 pt-lg-4"><HeroCarousel /></div>
 
       <div className="container-xxl py-5">
         {error && <ErrorBox message={error} onRetry={load} />}

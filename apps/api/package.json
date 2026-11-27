@@ -13,7 +13,9 @@
     "images:import": "tsx src/seed/images.ts",
     "test:unit": "node --import tsx --test test/*.unit.test.ts",
     "images:cutouts": "tsx src/seed/cutouts.ts",
-    "images:cutouts:rollback": "tsx src/seed/cutouts.ts --rollback"
+    "images:cutouts:rollback": "tsx src/seed/cutouts.ts --rollback",
+    "admin:create": "tsx src/seed/createAdmin.ts",
+    "db:validators": "tsx src/seed/validators.ts"
   },
   "dependencies": {
     "compression": "^1.7.5",

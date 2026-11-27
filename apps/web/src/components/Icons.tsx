@@ -18,3 +18,7 @@ const CAT: Record<string, JSX.Element> = {
 export const CategoryIcon = ({ slug, size = 36, className }: P & { slug?: string }) => (
   <svg {...base(size, className)}>{(slug && CAT[slug]) || <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 12h6" /></>}</svg>
 );
+export const CartIcon = ({ size = 24, className }: P) => <svg {...base(size, className)}><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2.5 3.5h2.6l2.4 11.2h11.2l2.1-7.7H6.2" /></svg>;
+export const UserIcon = ({ size = 22, className }: P) => <svg {...base(size, className)}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>;
+export const LockIcon = ({ size = 16, className }: P) => <svg {...base(size, className)}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
+export const TrashIcon = ({ size = 18, className }: P) => <svg {...base(size, className)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>;

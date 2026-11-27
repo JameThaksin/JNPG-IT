@@ -35,9 +35,15 @@ export interface ProductDto {
 }
 
 export async function listCategories(): Promise<CategoryDto[]> {
-  const cats = await Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).lean();
+  // Live counts via aggregation ($lookup + $filter) so admin CRUD can never leave a stale counter.
+  const cats = await Category.aggregate<{ _id: unknown; name: string; slug: string; description?: string; productCount: number }>([
+    { $match: { isActive: true } },
+    { $lookup: { from: 'products', let: { cid: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$categoryId', '$$cid'] }, '$isActive'] } } }, { $project: { _id: 1 } }], as: 'p' } },
+    { $project: { name: 1, slug: 1, description: 1, sortOrder: 1, productCount: { $size: '$p' } } },
+    { $sort: { sortOrder: 1, name: 1 } },
+  ]);
   return cats.map((c) => ({
-    id: String(c._id), name: c.name, slug: c.slug, description: c.description ?? '', productCount: c.activeProductCount ?? 0,
+    id: String(c._id), name: c.name, slug: c.slug, description: c.description ?? '', productCount: c.productCount,
   }));
 }
 
