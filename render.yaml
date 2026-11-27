@@ -2,7 +2,7 @@
 # Secrets are NOT stored here: set MONGODB_URI in the Render dashboard (sync: false).
 services:
   - type: web
-    name: it-peripheral-store
+    name: jnpg-it
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build
@@ -14,6 +14,6 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: MONGODB_DB_NAME
-        value: itps_prod
+        value: jnpg_prod
       - key: MONGODB_URI
         sync: false

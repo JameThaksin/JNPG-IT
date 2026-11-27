@@ -1,3 +1,27 @@
+# JNPG IT
+
+Online store for IT peripherals (monitors, mice, keyboards, headsets, microphones), built for the course **1322208 Database Systems and Big Data**. This is a **simulated store for a course project**: prices and stock are sample data, and nothing is sold.
+
+Based on the legacy *IT Peripheral Store* MVP (frozen). See `docs/JNPG_MONGODB_SETUP.md` to connect MongoDB.
+
+## Quick start (JNPG-R03)
+
+```bash
+cp .env.example .env            # set MONGODB_URI (local replica set or Atlas)
+npm install
+npm run seed                    # 5 categories, 30 products, 1 promotion (insert-only, safe to rerun)
+npm run images:import           # store images in MongoDB GridFS and link them (safe to rerun)
+npm run build && npm start      # http://localhost:4000
+```
+
+Checks: `npm run typecheck` · `npm run test:unit` (no DB) · `npm test` (needs MongoDB at MONGODB_URI; uses database jnpg_test_smoke and drops it afterwards).
+
+API: `GET /api/health`, `/api/categories`, `/api/products?q=&category=&sort=&page=&limit=`, `/api/products/:idOrSku`, `/api/promotions`, `/api/images/:id` (GridFS).
+
+---
+
+## Legacy README (IT Peripheral Store)
+
 # IT Peripheral Store
 
 A responsive e-commerce web application for IT peripherals, built as a university team project covering:

@@ -7,14 +7,16 @@ import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../src/config/db.js';
 import { createApp } from '../src/app.js';
 import { seed } from '../src/seed/run.js';
+import { importImages } from '../src/seed/images.js';
 
 const uri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true';
 const app = createApp();
 
 before(async () => {
-  await connectDb(uri, 'itps_test_smoke');
+  await connectDb(uri, 'jnpg_test_smoke');
   await mongoose.connection.dropDatabase();
   await seed();
+  await importImages();
 });
 after(async () => { await mongoose.connection.dropDatabase(); await disconnectDb(); });
 
@@ -47,9 +49,9 @@ test('search and category filter', async () => {
   const kb = await request(app).get('/api/products?category=keyboards&limit=48').expect(200);
   assert.ok(kb.body.data.length > 0);
   assert.ok(kb.body.data.every((p: { category: { slug: string } }) => p.category.slug === 'keyboards'));
-  const q = await request(app).get('/api/products?q=monitor').expect(200);
-  assert.ok(q.body.meta.total > 0);
-  assert.ok(q.body.data.every((p: { name: string; description: string }) => /monitor/i.test(p.name + p.description)));
+  const q = await request(app).get('/api/products?q=hyperx').expect(200);
+  assert.equal(q.body.meta.total, 3);
+  assert.ok(q.body.data.every((p: { name: string; brand: string }) => /hyperx/i.test(p.name + p.brand)));
   const none = await request(app).get('/api/products?q=zzzz-no-match').expect(200);
   assert.equal(none.body.meta.total, 0);
   const regexSafe = await request(app).get('/api/products?q=' + encodeURIComponent('.*(')).expect(200);
@@ -71,8 +73,45 @@ test('strict query validation rejects unknown params', async () => {
 });
 
 test('product detail by sku and 404', async () => {
-  const r = await request(app).get('/api/products/KB-MECH-TKL-01').expect(200);
-  assert.equal(r.body.data.sku, 'KB-MECH-TKL-01');
+  const r = await request(app).get('/api/products/JNPG-KBD-001').expect(200);
+  assert.equal(r.body.data.sku, 'JNPG-KBD-001');
   await request(app).get('/api/products/NOPE-0000').expect(404);
   await request(app).get('/api/nope').expect(404);
+});
+
+test('JNPG catalog: 30 products in 5 categories, 6 each', async () => {
+  const all = await request(app).get('/api/products?limit=48').expect(200);
+  assert.equal(all.body.meta.total, 30);
+  const cats = (await request(app).get('/api/categories').expect(200)).body.data as { slug: string; productCount: number }[];
+  assert.deepEqual(cats.map((c) => c.slug), ['monitors', 'mice', 'keyboards', 'headsets', 'microphones']);
+  assert.ok(cats.every((c) => c.productCount === 6));
+  const fictional = all.body.data.filter((p: { dataSource: string }) => p.dataSource === 'fictional');
+  assert.equal(fictional.length, 5);
+  assert.ok(all.body.data.some((p: { stock: number }) => p.stock === 0), 'has out-of-stock items');
+});
+
+test('GridFS: product images are stored, served, and the import is idempotent', async () => {
+  const p = (await request(app).get('/api/products/JNPG-MON-005').expect(200)).body.data;
+  assert.match(p.imageUrl, /^\/api\/images\/[a-f0-9]{24}$/);
+  const img = await request(app).get(p.imageUrl).expect(200);
+  assert.equal(img.headers['content-type'], 'image/jpeg');
+  assert.ok(Number(img.headers['content-length']) > 1000);
+  const placeholder = (await request(app).get('/api/products/JNPG-MON-006').expect(200)).body.data;
+  assert.equal(placeholder.imageUrl, '');
+  const again = await importImages();
+  assert.equal(again.stored, 0);
+  assert.equal(again.linked, 0);
+  const files = await mongoose.connection.db!.collection('images.files').countDocuments();
+  assert.equal(files, 26); // 25 product images + 1 promotion
+  await request(app).get('/api/images/000000000000000000000000').expect(404);
+  await request(app).get('/api/images/not-an-id').expect(404);
+});
+
+test('GET /api/promotions returns enabled banners from MongoDB', async () => {
+  const r = await request(app).get('/api/promotions').expect(200);
+  assert.equal(r.body.data.length, 1);
+  assert.match(r.body.data[0].imageUrl, /^\/api\/images\/[a-f0-9]{24}$/);
+  await mongoose.connection.db!.collection('promotions').updateOne({ key: 'promotion-1' }, { $set: { isEnabled: false } });
+  assert.equal((await request(app).get('/api/promotions').expect(200)).body.data.length, 0);
+  await mongoose.connection.db!.collection('promotions').updateOne({ key: 'promotion-1' }, { $set: { isEnabled: true } });
 });

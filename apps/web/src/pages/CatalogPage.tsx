@@ -76,11 +76,11 @@ export default function CatalogPage() {
           {error && <ErrorBox message={error} onRetry={load} />}
           {loading && !result ? <Loading /> : result && (
             <>
-              <p className="text-muted small" data-testid="result-count">
+              <p className="text-soft small" data-testid="result-count">
                 {result.meta.total} product{result.meta.total === 1 ? '' : 's'}{q && <> matching “{q}”</>}
               </p>
               {result.data.length === 0 ? (
-                <div className="text-center py-5 text-muted">No products found. Try another search or category.</div>
+                <div className="text-center py-5 text-soft" data-testid="empty-state">No products found. Try another search or category.</div>
               ) : (
                 <div className="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
                   {result.data.map((p) => <div className="col" key={p.id}><ProductCard product={p} /></div>)}

@@ -6,9 +6,9 @@ import ProductPage from './pages/ProductPage';
 export default function App() {
   return (
     <div className="d-flex flex-column min-vh-100">
-      <nav className="navbar navbar-expand-md navbar-dark bg-dark sticky-top">
+      <nav className="navbar navbar-expand-md navbar-dark sticky-top">
         <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">🖥️ IT Peripheral Store</Link>
+          <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold" to="/"><img src="/brand/logo.jpg" alt="JNPG IT logo" className="brand-logo" width={60} height={40} />JNPG IT</Link>
           <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
             aria-controls="nav" aria-label="Toggle navigation"
             onClick={() => document.getElementById('nav')?.classList.toggle('show')}>
@@ -30,10 +30,10 @@ export default function App() {
           <Route path="*" element={<div className="container py-5"><h1 className="h3">Page not found</h1><Link to="/">Go home</Link></div>} />
         </Routes>
       </main>
-      <footer className="bg-dark text-white-50 py-4 mt-5">
+      <footer className="footer py-4 mt-5">
         <div className="container small d-flex flex-column flex-md-row justify-content-between gap-2">
-          <span>© 2026 IT Peripheral Store · University project</span>
-          <span>Prices in THB, including VAT</span>
+          <span>© 2026 JNPG IT · เว็บไซต์จำลองสำหรับโครงงานวิชา Database Systems and Big Data ไม่มีการขายสินค้าจริง</span>
+          <span>ราคาและสต็อกเป็นข้อมูลสมมติ</span>
         </div>
       </footer>
     </div>

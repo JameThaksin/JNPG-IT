@@ -11,7 +11,10 @@ const ProductSchema = new Schema(
     stock: { type: Number, required: true, min: 0, max: 1_000_000, validate: Number.isInteger },
     inventoryRevision: { type: BigInt, required: true, default: 0n },
     categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
-    imageUrl: { type: String, default: '' },
+    // GridFS file id in bucket 'images' (null = show placeholder).
+    imageFileId: { type: Schema.Types.ObjectId, default: null },
+    // Where the data came from: Owner's Drive PDF or a fictional sample item.
+    dataSource: { type: String, enum: ['owner-pdf', 'fictional'], required: true, default: 'owner-pdf' },
     specs: { type: [String], default: [] },
     isActive: { type: Boolean, default: true },
     deletedAt: { type: Date, default: null },
@@ -20,6 +23,7 @@ const ProductSchema = new Schema(
 );
 
 ProductSchema.index({ isActive: 1, categoryId: 1, priceSatang: 1 });
+ProductSchema.index({ isActive: 1, name: 1 });
 
 export type ProductDoc = InferSchemaType<typeof ProductSchema>;
 export const Product = model('Product', ProductSchema, 'products');

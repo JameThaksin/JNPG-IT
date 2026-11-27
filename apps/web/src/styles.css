@@ -1,8 +1,36 @@
-:root { --brand: #0d6efd; }
-body { background: #f6f8fb; }
-.hero { background: linear-gradient(135deg, #0b1f3a 0%, #13427a 60%, #0d6efd 100%); color: #fff; }
-.product-thumb { height: 150px; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; border-radius: .5rem .5rem 0 0; }
-.product-card { transition: transform .15s ease, box-shadow .15s ease; }
-.product-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
-.category-tile { cursor: pointer; }
-.price { font-weight: 700; color: #0b1f3a; }
+/* Theme ported from the landing page (submission/fullstack-landing assets/style.css), adapted for React. */
+:root{--bg:#070d1f;--bg2:#0c1530;--card:#111c3d;--line:#1f2d57;--text:#e6ecff;--soft:#9fb0d9;--accent:#3b82f6;--cyan:#22d3ee}
+body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:#7cc4ff}
+.text-soft{color:var(--soft)!important}
+.navbar{background:rgba(7,13,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand-logo{height:40px;width:auto;border-radius:.4rem}
+.hero{background:radial-gradient(900px 400px at 80% 20%,rgba(59,130,246,.35),transparent 60%),radial-gradient(600px 300px at 10% 90%,rgba(34,211,238,.18),transparent 60%),var(--bg2);border-bottom:1px solid var(--line);padding:4rem 0}
+.hero h1{font-weight:800;letter-spacing:-.02em}
+.hero .grad{background:linear-gradient(90deg,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn-primary{background:linear-gradient(90deg,#2563eb,#3b82f6);border:0;font-weight:600}
+.badge-demo{background:rgba(250,204,21,.15);color:#fde68a;border:1px solid rgba(250,204,21,.4);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:1rem;transition:transform .15s,border-color .15s}
+.product-card:hover,.category-tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.price{color:var(--cyan);font-weight:700;font-size:1.1rem}
+.product-thumb{height:170px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:1rem 1rem 0 0;overflow:hidden}
+.product-thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.placeholder-thumb{background:var(--bg2);color:var(--soft);flex-direction:column;font-size:2.6rem}
+.placeholder-thumb small{font-size:.75rem;margin-top:.25rem}
+.detail-image{height:340px;background:#fff;border-radius:1rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.detail-image img{max-width:100%;max-height:100%;object-fit:contain}
+.footer{background:#050a18;border-top:1px solid var(--line);color:var(--soft)}
+.breadcrumb-item.active{color:var(--soft)}
+/* Promotion carousel (replaces the landing page's 3-image hero art) */
+.promo{position:relative;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:var(--card);touch-action:pan-y}
+.promo-track{display:flex;transition:transform .5s ease}
+.promo-slide{flex:0 0 100%}
+.promo-slide img{display:block;width:100%;height:auto;aspect-ratio:744/250;object-fit:cover}
+.promo-btn{position:absolute;top:50%;transform:translateY(-50%);border:0;width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(7,13,31,.7);color:#fff;font-size:1.4rem;line-height:1}
+.promo-btn:focus-visible{outline:2px solid var(--cyan)}
+.promo-prev{left:.5rem}.promo-next{right:.5rem}
+.promo-dots{position:absolute;bottom:.5rem;left:0;right:0;display:flex;justify-content:center;gap:.4rem}
+.promo-dots button{width:.6rem;height:.6rem;border-radius:50%;border:0;background:rgba(255,255,255,.45);padding:0}
+.promo-dots button[aria-current="true"]{background:#fff;width:1.4rem;border-radius:1rem}
+@media (prefers-reduced-motion:reduce){.promo-track,.card{transition:none}}
+@media (max-width:575px){.hero{padding:2.5rem 0}}

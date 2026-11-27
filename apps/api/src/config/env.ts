@@ -11,7 +11,7 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
-  MONGODB_DB_NAME: z.string().min(1).default('itps_dev'),
+  MONGODB_DB_NAME: z.string().min(1).default('jnpg_dev'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

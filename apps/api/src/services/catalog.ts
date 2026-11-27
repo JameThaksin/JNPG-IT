@@ -30,7 +30,7 @@ export interface CategoryDto { id: string; name: string; slug: string; descripti
 
 export interface ProductDto {
   id: string; sku: string; name: string; brand: string; description: string;
-  priceSatang: number; stock: number; inStock: boolean; imageUrl: string; specs: string[];
+  priceSatang: number; stock: number; inStock: boolean; imageUrl: string; specs: string[]; dataSource: string;
   category: { id: string; name: string; slug: string } | null;
 }
 
@@ -63,7 +63,7 @@ export async function listProducts(query: ProductQuery) {
   ]);
   const items: ProductDto[] = docs.map((p) => ({
     id: String(p._id), sku: p.sku, name: p.name, brand: p.brand, description: p.description,
-    priceSatang: p.priceSatang, stock: p.stock, inStock: p.stock > 0, imageUrl: p.imageUrl ?? '', specs: p.specs ?? [],
+    priceSatang: p.priceSatang, stock: p.stock, inStock: p.stock > 0, imageUrl: p.imageFileId ? `/api/images/${String(p.imageFileId)}` : '', specs: p.specs ?? [], dataSource: p.dataSource ?? 'owner-pdf',
     category: p.categoryId ? { id: String(p.categoryId._id), name: p.categoryId.name, slug: p.categoryId.slug } : null,
   }));
   return { items, page: query.page, limit: query.limit, total, totalPages: Math.ceil(total / query.limit) };
@@ -79,7 +79,7 @@ export async function getProduct(idOrSku: string): Promise<ProductDto | null> {
   if (!p) return null;
   return {
     id: String(p._id), sku: p.sku, name: p.name, brand: p.brand, description: p.description,
-    priceSatang: p.priceSatang, stock: p.stock, inStock: p.stock > 0, imageUrl: p.imageUrl ?? '', specs: p.specs ?? [],
+    priceSatang: p.priceSatang, stock: p.stock, inStock: p.stock > 0, imageUrl: p.imageFileId ? `/api/images/${String(p.imageFileId)}` : '', specs: p.specs ?? [], dataSource: p.dataSource ?? 'owner-pdf',
     category: p.categoryId ? { id: String(p.categoryId._id), name: p.categoryId.name, slug: p.categoryId.slug } : null,
   };
 }

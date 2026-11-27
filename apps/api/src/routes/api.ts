@@ -1,6 +1,9 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
+import { Types } from 'mongoose';
 import { pingDb } from '../config/db.js';
+import { findImage, bucket } from '../services/images.js';
+import { listActivePromotions } from '../services/promotions.js';
 import { getProduct, listCategories, listProducts, ProductQuerySchema } from '../services/catalog.js';
 
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
@@ -33,6 +36,27 @@ api.get('/products/:id', wrap(async (req, res) => {
   const product = await getProduct(id.data);
   if (!product) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Product not found' } });
   return res.json({ data: product });
+}));
+
+api.get('/promotions', wrap(async (_req, res) => {
+  res.json({ data: await listActivePromotions() });
+}));
+
+// GridFS image download. Only ids of stored files are served; content type comes from the stored metadata.
+api.get('/images/:id', wrap(async (req, res) => {
+  const raw = String(req.params.id);
+  if (!/^[a-f0-9]{24}$/.test(raw)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Image not found' } });
+  const id = new Types.ObjectId(raw);
+  const file = await findImage(id);
+  const type = (file?.metadata as { contentType?: string } | undefined)?.contentType;
+  if (!file || !type || !/^image\/(jpeg|png|webp)$/.test(type)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Image not found' } });
+  res.setHeader('Content-Type', type);
+  res.setHeader('Content-Length', String(file.length));
+  res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  await new Promise<void>((resolve, reject) => {
+    bucket().openDownloadStream(id).on('error', reject).on('end', () => resolve()).pipe(res);
+  });
 }));
 
 api.use((_req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));

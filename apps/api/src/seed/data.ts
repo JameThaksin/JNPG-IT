@@ -1,55 +1,80 @@
-// Seed catalog. Prices are integer satang (฿1 = 100 satang). Fictional brands/models for coursework.
+// JNPG IT seed catalog (JNPG-R03).
+// - 25 products: names/models/specs from the Project Owner's Drive PDFs (Products/<category>/*.pdf).
+// - 5 products: FICTIONAL items added with Owner approval (one per category), marked dataSource 'fictional'.
+// - ALL prices and stock values are SAMPLE test data approved by the Owner (not real shop prices).
+// Prices are integer satang (฿1 = 100 satang).
+
+export type DataSource = 'owner-pdf' | 'fictional';
+
 export interface SeedCategory { slug: string; name: string; description: string; sortOrder: number }
-export interface SeedProduct { sku: string; name: string; brand: string; category: string; priceSatang: number; stock: number; description: string; specs: string[] }
+export interface SeedProduct {
+  sku: string; name: string; brand: string; category: string;
+  priceSatang: number; stock: number; description: string; specs: string[];
+  dataSource: DataSource;
+  /** File name in assets/seed-images/products (Drive file id), or null = placeholder. */
+  image: string | null;
+}
 
 export const categories: SeedCategory[] = [
-  { slug: 'keyboards', name: 'Keyboards', description: 'Mechanical, wireless and compact keyboards', sortOrder: 1 },
-  { slug: 'mice', name: 'Mice', description: 'Gaming, ergonomic and travel mice', sortOrder: 2 },
-  { slug: 'headsets', name: 'Headsets & Audio', description: 'Headsets, earbuds and speakers', sortOrder: 3 },
-  { slug: 'monitors', name: 'Monitors', description: 'Office, gaming and creator displays', sortOrder: 4 },
-  { slug: 'webcams', name: 'Webcams & Mics', description: 'Streaming and video-call gear', sortOrder: 5 },
-  { slug: 'storage', name: 'Storage', description: 'SSDs, flash drives and card readers', sortOrder: 6 },
-  { slug: 'accessories', name: 'Accessories', description: 'Hubs, stands, pads and cables', sortOrder: 7 },
+  { slug: 'monitors', name: 'Monitors', description: 'จอมอนิเตอร์สำหรับทำงานและเล่นเกม', sortOrder: 1 },
+  { slug: 'mice', name: 'Mice', description: 'เมาส์เกมมิ่งและเมาส์ไร้สาย', sortOrder: 2 },
+  { slug: 'keyboards', name: 'Keyboards', description: 'คีย์บอร์ดเมมเบรนและแมคคานิคอล', sortOrder: 3 },
+  { slug: 'headsets', name: 'Headsets', description: 'หูฟังเกมมิ่งและหูฟังอินเอียร์', sortOrder: 4 },
+  { slug: 'microphones', name: 'Microphones', description: 'ไมโครโฟนสำหรับสตรีมและประชุมออนไลน์', sortOrder: 5 },
 ];
 
-const p = (sku: string, name: string, brand: string, category: string, baht: number, stock: number, description: string, specs: string[]): SeedProduct =>
-  ({ sku, name, brand, category, priceSatang: Math.round(baht * 100), stock, description, specs });
+const p = (
+  sku: string, name: string, brand: string, category: string, baht: number, stock: number,
+  description: string, specs: string[], image: string | null, dataSource: DataSource = 'owner-pdf',
+): SeedProduct => ({ sku, name, brand, category, priceSatang: Math.round(baht * 100), stock, description, specs, image, dataSource });
+
+const F = 'Fictional sample product for the course project; not a real item.';
 
 export const products: SeedProduct[] = [
-  p('KB-MECH-TKL-01', 'TKL Mechanical Keyboard (Red Switch)', 'Keyforge', 'keyboards', 1890, 25, 'Tenkeyless mechanical keyboard with linear red switches and white backlight.', ['87 keys', 'Linear red switches', 'USB-C detachable cable']),
-  p('KB-MECH-FULL-02', 'Full-Size Mechanical Keyboard (Brown Switch)', 'Keyforge', 'keyboards', 2290, 18, 'Full-size board with tactile brown switches and a dedicated media wheel.', ['104 keys', 'Tactile brown switches', 'Media wheel']),
-  p('KB-WL-SLIM-03', 'Slim Wireless Keyboard', 'Nimbus', 'keyboards', 990, 40, 'Low-profile scissor-switch keyboard that pairs with three devices.', ['Bluetooth 5.1 + 2.4 GHz', '3-device switching', '12-month battery']),
-  p('KB-75-HOT-04', '75% Hot-Swap Keyboard RGB', 'Keyforge', 'keyboards', 3290, 12, 'Gasket-mounted 75% board with hot-swappable sockets and per-key RGB.', ['Hot-swap sockets', 'Gasket mount', 'Per-key RGB']),
-  p('KB-60-MINI-05', '60% Compact Gaming Keyboard', 'Vortexa', 'keyboards', 1590, 0, 'Compact 60% layout for more mouse space, with optical switches.', ['61 keys', 'Optical switches', 'Detachable cable']),
-  p('MS-GAME-PRO-01', 'Pro Gaming Mouse 26K DPI', 'Vortexa', 'mice', 1790, 30, 'Lightweight wired gaming mouse with a 26,000 DPI optical sensor.', ['26,000 DPI', '63 g', '6 programmable buttons']),
-  p('MS-WL-ERGO-02', 'Ergonomic Vertical Wireless Mouse', 'Nimbus', 'mice', 1290, 22, 'Vertical design that keeps the wrist in a natural handshake position.', ['57° vertical angle', 'Bluetooth + USB receiver', 'Rechargeable']),
-  p('MS-TRAVEL-03', 'Silent Travel Mouse', 'Nimbus', 'mice', 490, 60, 'Compact wireless mouse with silent clicks for libraries and cafés.', ['Silent switches', 'AA battery', 'Nano receiver']),
-  p('MS-WL-GAME-04', 'Wireless Gaming Mouse Lightspeed', 'Vortexa', 'mice', 2590, 14, 'Low-latency wireless gaming mouse with a 70-hour battery.', ['1 ms wireless', '70 h battery', '25,600 DPI']),
-  p('MS-TRACK-05', 'Thumb Trackball Mouse', 'Orbit', 'mice', 1490, 9, 'Thumb-operated trackball that needs no desk movement.', ['34 mm ball', 'Bluetooth', '4 buttons']),
-  p('HS-GAME-71-01', '7.1 Surround Gaming Headset', 'Vortexa', 'headsets', 1990, 20, 'Over-ear headset with virtual 7.1 surround and a detachable mic.', ['50 mm drivers', 'Virtual 7.1', 'USB + 3.5 mm']),
-  p('HS-WL-ANC-02', 'Wireless ANC Headphones', 'Sonora', 'headsets', 3490, 16, 'Active noise cancelling headphones with 40-hour battery life.', ['Hybrid ANC', '40 h battery', 'Multipoint Bluetooth']),
-  p('HS-EARBUD-03', 'True Wireless Earbuds', 'Sonora', 'headsets', 1290, 35, 'Compact earbuds with a charging case and touch controls.', ['Bluetooth 5.3', '28 h with case', 'IPX4']),
-  p('HS-USB-OFFICE-04', 'USB Office Headset with Mic', 'Clearline', 'headsets', 790, 45, 'Lightweight headset for video calls with a noise-reducing boom mic.', ['USB-A', 'Inline mute', 'Noise-reducing mic']),
-  p('SP-DESK-05', 'Desktop Speakers 2.0', 'Sonora', 'headsets', 1190, 0, 'Compact stereo speakers with a front headphone jack.', ['2 × 10 W', '3.5 mm + Bluetooth', 'Front volume knob']),
-  p('MN-24-IPS-01', '24" IPS Monitor 100Hz', 'Lumina', 'monitors', 3290, 15, 'Full HD IPS monitor with slim bezels and eye-care modes.', ['1920 × 1080', '100 Hz', 'IPS, sRGB 99%']),
-  p('MN-27-QHD-02', '27" QHD Gaming Monitor 165Hz', 'Lumina', 'monitors', 7990, 8, '27-inch QHD panel with 165 Hz refresh rate and 1 ms response.', ['2560 × 1440', '165 Hz', 'Adaptive sync']),
-  p('MN-27-4K-03', '27" 4K Creator Monitor USB-C', 'Lumina', 'monitors', 11900, 5, 'Colour-accurate 4K display with 65 W USB-C power delivery.', ['3840 × 2160', 'USB-C 65 W', 'DCI-P3 95%']),
-  p('MN-34-UW-04', '34" Ultrawide Curved Monitor', 'Lumina', 'monitors', 12900, 4, 'Curved 21:9 ultrawide for multitasking and immersive games.', ['3440 × 1440', '1500R curve', '144 Hz']),
-  p('MN-16-PORT-05', '15.6" Portable USB-C Monitor', 'Lumina', 'monitors', 3990, 11, 'Slim portable display powered by a single USB-C cable.', ['1920 × 1080', 'USB-C + mini HDMI', 'Smart cover stand']),
-  p('WC-1080-01', '1080p Webcam with Privacy Shutter', 'Clearline', 'webcams', 990, 28, 'Full HD webcam with autofocus, dual mics and a privacy shutter.', ['1080p 30 fps', 'Autofocus', 'Privacy shutter']),
-  p('WC-4K-02', '4K Streaming Webcam', 'Clearline', 'webcams', 3290, 7, '4K webcam with HDR and auto framing for streaming.', ['4K 30 fps / 1080p 60 fps', 'HDR', 'Auto framing']),
-  p('MC-USB-COND-03', 'USB Condenser Microphone', 'Sonora', 'webcams', 1890, 13, 'Cardioid USB condenser mic for podcasts and streaming.', ['Cardioid', '24-bit/96 kHz', 'Zero-latency monitoring']),
-  p('MC-LAV-04', 'Wireless Lavalier Mic Kit', 'Sonora', 'webcams', 1490, 10, 'Clip-on wireless microphones for phones and cameras.', ['2 transmitters', 'USB-C + Lightning', '8 h battery']),
-  p('LT-RING-05', '10" LED Ring Light with Stand', 'Clearline', 'webcams', 690, 24, 'Dimmable ring light for video calls with adjustable colour temperature.', ['3 colour modes', '10 brightness levels', 'Tripod stand']),
-  p('SSD-NVME-1TB-01', '1TB NVMe Gen4 SSD', 'Datacore', 'storage', 2490, 26, 'High-speed M.2 NVMe SSD for laptops and desktops.', ['1 TB', 'Up to 7,000 MB/s read', 'M.2 2280']),
-  p('SSD-PORT-1TB-02', '1TB Portable SSD USB-C', 'Datacore', 'storage', 2990, 19, 'Pocket-sized external SSD with USB 3.2 Gen 2 speeds.', ['1 TB', '1,050 MB/s', 'Drop resistant']),
-  p('USB-64-03', '64GB USB 3.2 Flash Drive', 'Datacore', 'storage', 290, 80, 'Metal-body flash drive with a key-ring loop.', ['64 GB', 'USB 3.2 Gen 1', 'Metal body']),
-  p('SD-128-04', '128GB microSD Card with Adapter', 'Datacore', 'storage', 390, 50, 'A2/V30 microSD card for cameras, drones and handhelds.', ['128 GB', 'A2, V30', 'SD adapter included']),
-  p('CR-USBC-05', 'USB-C SD/microSD Card Reader', 'Linkwave', 'storage', 350, 33, 'Dual-slot card reader with simultaneous read.', ['SD + microSD', 'USB-C', 'UHS-I']),
-  p('HUB-USBC-7-01', '7-in-1 USB-C Hub', 'Linkwave', 'accessories', 1290, 27, 'USB-C hub with HDMI 4K, USB-A, SD and 100 W pass-through.', ['HDMI 4K 60 Hz', '100 W PD', '3 × USB-A']),
-  p('PAD-XL-02', 'XL Desk Mouse Pad', 'Vortexa', 'accessories', 390, 55, 'Extended cloth desk mat with stitched edges.', ['900 × 400 mm', 'Non-slip base', 'Stitched edges']),
-  p('STAND-LAP-03', 'Aluminium Laptop Stand', 'Orbit', 'accessories', 890, 21, 'Adjustable laptop stand that raises the screen to eye level.', ['6 height levels', 'Fits 10–17"', 'Foldable']),
-  p('ARM-MON-04', 'Single Monitor Arm (Gas Spring)', 'Orbit', 'accessories', 1590, 9, 'Gas-spring arm for monitors up to 32 inches.', ['Up to 9 kg', 'VESA 75/100', 'Cable management']),
-  p('CBL-USBC-2M-05', 'USB-C to USB-C Cable 2m (100W)', 'Linkwave', 'accessories', 290, 70, 'Braided cable for 100 W charging and data.', ['2 m', '100 W PD', 'USB 2.0 data']),
-  p('KVM-2PORT-06', '2-Port USB KVM Switch', 'Linkwave', 'accessories', 990, 0, 'Share one keyboard, mouse and monitor between two computers.', ['2 PCs', 'HDMI 4K', 'Button switching']),
+  // Monitors (Monitor.pdf)
+  p('JNPG-MON-001', 'AOC 22B40HM/67 21.45" VA FHD 120Hz', 'AOC', 'monitors', 2990, 12, 'จอ 21.45" Full HD พาเนล VA รีเฟรชเรต 120Hz (OC) พร้อม Adaptive Sync และเทคโนโลยีถนอมสายตา', ['VA 1920×1080', '120Hz OC (100Hz native)', '1ms', 'HDMI + VGA', 'Adaptive Sync', 'VESA 100×100', 'รับประกัน 3 ปี'], '1VvIVVs9mFIKviIceEdBZDm3UNqcvPOEV.jpg'),
+  p('JNPG-MON-002', 'ViewSonic VA220A-H 21.5" VA FHD 120Hz', 'ViewSonic', 'monitors', 2790, 8, 'จอ 21.5" Full HD พร้อม Eye ProTech และ ViewMode เหมาะทั้งบ้านและสำนักงาน', ['VA ป้องกันแสงสะท้อน 1920×1080', '120Hz', '1ms (MPRT)', 'HDMI + VGA', 'VESA 75×75', 'รับประกัน 3 ปี'], '1MxX-vXIslYHeaWOiUwrqAwOg3Fs1G57i.jpg'),
+  p('JNPG-MON-003', 'Acer SA243Y P1WMIX 23.8" IPS FHD 144Hz', 'Acer', 'monitors', 3490, 0, 'มอนิเตอร์บาง 7.2 มม. ดีไซน์ ZeroFrame จอ IPS สีสันเป็นธรรมชาติ พร้อม VisionCare', ['IPS 1920×1080', '144Hz', '1ms VRB', 'HDMI + VGA', 'Adaptive Sync', 'VESA 100×100', 'รับประกัน 3 ปี'], '1NsnWNyw7klMAk-tXiW_lxyBeV8sEMYhn.jpg'),
+  p('JNPG-MON-004', 'ViewSonic VX2479A-HD-PRO 23.8" IPS FHD 240Hz', 'ViewSonic', 'monitors', 4990, 6, 'จอเกมมิ่ง IPS 240Hz ตอบสนอง 1ms พร้อม AMD FreeSync', ['IPS Anti-glare 1920×1080', '240Hz 1ms', '2×HDMI + 1×DP', 'AMD FreeSync', 'VESA 100×100', 'รับประกัน 3 ปี'], '1rgF4Yvbz8ggLdj9ZSrDd7A3WC4MBKT5F.jpg'),
+  p('JNPG-MON-005', 'Gigabyte G25F2A 24.5" IPS FHD 240Hz', 'Gigabyte', 'monitors', 5490, 4, 'มอนิเตอร์เกมมิ่ง 240Hz พร้อม FreeSync Premium ขาตั้งปรับได้ครบ', ['IPS 1920×1080', '240Hz 1ms', '2×HDMI + 1×DP', 'AMD FreeSync Premium', 'ปรับสูง/หมุน/เอียง', 'รับประกัน 3 ปี'], '1wJ6FU3rAD1Ni8NvnNze1qeT1OUF3gZal.jpg'),
+  p('JNPG-MON-006', 'JNPG Sample 27" QHD Office Monitor', 'JNPG Sample', 'monitors', 6290, 5, F, ['27" QHD (sample)', '75Hz (sample)', 'HDMI (sample)'], null, 'fictional'),
+
+  // Mice (mouse.pdf)
+  p('JNPG-MSE-001', 'NUBWO Plesios NM-89M Macro Gaming Mouse', 'NUBWO', 'mice', 390, 30, 'เมาส์เกมมิ่งมีสาย 7 ปุ่ม ปรับ DPI 800-6400 ไฟ 6 รูปแบบ', ['7 ปุ่ม', '800–6400 DPI', '1000Hz', 'สาย 1.8 ม.', '140 กรัม', 'รับประกัน 1 ปี'], '11XMYneg_FVQ4bL1CU9mnImfC-iTkW4Em.jpg'),
+  p('JNPG-MSE-002', 'NUBWO X213 Cronyx Wireless Mouse (Black)', 'NUBWO', 'mice', 690, 18, 'เมาส์ไร้สาย 3 โหมด คลิกเงียบ ไฟ RGB ใช้งานได้ถึง 30 ชั่วโมง', ['8 ปุ่ม', 'Bluetooth 5.0 / 2.4GHz / USB-C', '400–4800 DPI', '500 mAh', 'Silent click', 'รับประกัน 2 ปี'], '1QJNyObmH7KHKo4TdMIKmoPIspxAM8rFG.jpg'),
+  p('JNPG-MSE-003', 'AJAZZ x Nacodex NJ07 Ultra Wireless Mouse (White)', 'AJAZZ', 'mice', 1590, 10, 'เมาส์น้ำหนักเบา ~65 กรัม เซนเซอร์ PAW3950 รองรับ 3 การเชื่อมต่อ', ['Wired / 2.4GHz / Bluetooth', 'PAW3950', 'สูงสุด 42000 DPI', '300 mAh', 'รับประกัน 1 ปี'], '1vQzf5zk9LvrRhblg3AqvLOx1FL3BHPwQ.jpg'),
+  p('JNPG-MSE-004', 'ATK Dragonfly A9 Air Ultimate+ (Phantom Orange)', 'ATK', 'mice', 2290, 0, 'เมาส์ไร้สาย 47 กรัม Polling 8000Hz เซนเซอร์ PAW3955', ['Wired / 2.4GHz', 'PAW3955', '8000Hz', '1–50000 DPI', 'แบต 300 ชม.', 'รับประกัน 1 ปี'], '1ebCqR-nj0JdM_nL0Lxtxiyn0eU1jPR9f.jpg'),
+  p('JNPG-MSE-005', 'Logitech G Pro X2 Superstrike (Lunar Eclipse)', 'Logitech', 'mice', 5490, 3, 'เมาส์ไร้สาย LIGHTSPEED สูงสุด 8000Hz น้ำหนัก 61 กรัม', ['LIGHTSPEED 8000Hz', '100–44000 DPI', '61 กรัม', 'แบต 90 ชม.', 'รับประกัน 2 ปี'], '17q7n4V3CJVrZb3tEpXMW6Mzo_PjiL1ON.webp'),
+  p('JNPG-MSE-006', 'JNPG Sample Silent Office Mouse', 'JNPG Sample', 'mice', 290, 40, F, ['Wireless 2.4GHz (sample)', 'Silent click (sample)'], null, 'fictional'),
+
+  // Keyboards (keboard.pdf)
+  p('JNPG-KBD-001', 'EGA Type K10 Membrane RGB EN/TH (Blue-White)', 'EGA', 'keyboards', 590, 25, 'คีย์บอร์ดเมมเบรน ไฟ RGB แป้นไทย/อังกฤษ สาย USB-C ถอดได้', ['Membrane', 'RGB', 'EN/TH', 'ANSI', 'USB-C detachable', 'รับประกัน 2 ปี'], '1cXqfia-olX2_E_VBWn30RWtZ4EqkOdXq.jpg'),
+  p('JNPG-KBD-002', 'SIGNO KB-727P Marcuse Red Switch Mini RGB (White-Pink)', 'SIGNO', 'keyboards', 1090, 14, 'คีย์บอร์ดแมคคานิคอล Full-size Red Switch ฝาอะลูมิเนียม 26-key anti-ghosting', ['Red Switch (Linear)', 'Full-size', 'Mini RGB', 'EN/TH', 'Hot-swap 3 ขา', 'รับประกัน 2 ปี'], '1lg_BeAYSYR2e8fgwUFeIgkV1t0UMnP91.jpg'),
+  p('JNPG-KBD-003', 'Fantech MK894 Maxpower II Yellow Switch RGB (White)', 'Fantech', 'keyboards', 1490, 9, 'คีย์บอร์ด 104 ปุ่ม ไฟ RGB ที่รองข้อมือถอดได้ ปุ่มหมุนปรับเสียง', ['Yellow Switch (Linear)', 'Full-size 104', 'RGB', 'Hot-swap 3/5 ขา', 'รับประกัน 2 ปี'], '1qDvFk4o0PJ9_pPgWxvsVOMWBJCT2v6W3.jpg'),
+  p('JNPG-KBD-004', 'Fantech MK896 Atom Pro106D Berry Frost ARGB (Zoro)', 'Fantech', 'keyboards', 2990, 0, 'คีย์บอร์ดไร้สาย 3 โหมด ลาย Zoro (One Piece) พร้อมจอ Smart LCD และ Gasket Mount', ['Berry Frost (Linear)', '106 ปุ่ม', 'Wired / 2.4GHz / Bluetooth', 'Smart LCD', 'รับประกัน 1 ปี'], '1C5i33uV_R64XFLgA-aq_lZ5_AFSvUOk7.jpg'),
+  p('JNPG-KBD-005', 'Cooler Master MK770 Hybrid RGB Kailh Box V2 Red (Macaron)', 'Cooler Master', 'keyboards', 3590, 5, 'คีย์บอร์ด 98 ปุ่ม 3 การเชื่อมต่อ Hot-swap โทนสี Macaron', ['Kailh Box V2 Red', '98 ปุ่ม', 'Wired / 2.4GHz / BT 5.1', 'Hot-swap', 'รับประกัน 2 ปี'], '1KCC8WdtGVORY1jOSRuehE2EJkEMvPRNg.jpg'),
+  p('JNPG-KBD-006', 'JNPG Sample Compact 75% Keyboard', 'JNPG Sample', 'keyboards', 1290, 11, F, ['75% layout (sample)', 'Wired USB-C (sample)'], null, 'fictional'),
+
+  // Headsets (HEADphone.pdf)
+  p('JNPG-HPH-001', 'EGA Lite H105 Gaming Headset (Black)', 'EGA', 'headsets', 490, 20, 'หูฟังเกมมิ่ง USB ไฟ LED ไมค์หมุนได้ 360° หูแมวถอดได้', ['USB', 'Over-ear', 'LED', 'ไมค์หมุน 360°', 'รับประกัน 1 ปี'], '1kZ8iQr09HFGqxX-b2XDV9vEhvx2lPt9l.jpg'),
+  p('JNPG-HPH-002', 'Fantech HG29 Headset (Black)', 'Fantech', 'headsets', 790, 15, 'หูฟังไดรเวอร์ 50 มม. เชื่อมต่อ USB 2.0 น้ำหนัก 230 กรัม', ['Driver 50mm', '20–20kHz', '32Ω', 'Omni mic', 'USB 2.0', 'รับประกัน 2 ปี'], '19QUK-PYLVPr2f5L4FszDntgDYKvGDg9O.jpg'),
+  p('JNPG-HPH-003', 'HyperX Cloud Mini (Black)', 'HyperX', 'headsets', 1490, 0, 'หูฟังน้ำหนักเบา จำกัดเสียงต่ำกว่า 85dB ไมค์บูมพับเก็บได้', ['<85dB', 'Flip-up mic', 'Multi-platform', 'รับประกัน 2 ปี'], '1FnumAp728MfyXtnENRvpUHvfZD3BugNY.jpg'),
+  p('JNPG-HPH-004', 'AULA G7 Wireless Gaming Headset (Pink)', 'AULA', 'headsets', 1290, 7, 'หูฟังไร้สาย 2.4GHz / Bluetooth / 3.5mm ไดรเวอร์ 40 มม.', ['3.5mm / 2.4GHz / Bluetooth', 'Driver 40mm', '20–20kHz', 'รับประกัน 2 ปี'], '148P9-XVEYAYtWIeQk9NRnH2AS9c0wDqw.jpg'),
+  p('JNPG-HPH-005', 'HyperX Cloud Earbuds III (Red) BN7S0AA', 'HyperX', 'headsets', 790, 22, 'หูฟังอินเอียร์ 3.5mm พร้อมปุ่มมัลติฟังก์ชันและปิดไมค์', ['3.5mm', '20–20kHz', 'Inline mic mute', 'รับประกัน 2 ปี'], '1kfq0G80x72sot_GCZFBV-P4fYasjPyFw.jpg'),
+  p('JNPG-HPH-006', 'JNPG Sample Study Headset', 'JNPG Sample', 'headsets', 390, 16, F, ['USB (sample)', 'Noise-reducing mic (sample)'], null, 'fictional'),
+
+  // Microphones (MICROPHONE.pdf)
+  p('JNPG-MIC-001', 'ONIKUMA HOKO M630 (Pink)', 'ONIKUMA', 'microphones', 790, 13, 'ไมค์ตั้งโต๊ะ มีแผ่นกันเสียงลม ถอดจากฐานได้ แตะเพื่อปิดเสียง', ['Desktop', 'Pop filter', 'Touch mute', 'รับประกัน 2 ปี'], '13i1E6J8Z96B7NdWERWVCQuLBMRIfA21h.jpg'),
+  p('JNPG-MIC-002', 'ONIKUMA HOKO M730 RGB (White)', 'ONIKUMA', 'microphones', 1290, 9, 'ไมค์ RGB เหมาะกับสตรีม ประชุมออนไลน์ และสร้างคอนเทนต์', ['RGB', 'Streaming / meetings', 'รับประกัน 2 ปี'], '1tBlXNfJsXhpVGFdzIncZN2pQDX1BE2sy.jpg'),
+  p('JNPG-MIC-003', 'Razer Seiren V3 Mini (White)', 'Razer', 'microphones', 2190, 0, 'ไมค์คอนเดนเซอร์ 14 มม. รูปแบบรับเสียง Supercardioid แตะเพื่อปิดเสียง', ['14mm condenser', 'Supercardioid', 'Tap-to-mute + LED', 'รับประกัน 1 ปี'], '1qYlVztbsKLR6VuSw2th3YZASurZVlcDz.jpg'),
+  p('JNPG-MIC-004', 'HyperX QuadCast 2 (Black)', 'HyperX', 'microphones', 4990, 4, 'ไมค์คุณภาพระดับสตูดิโอ เซนเซอร์แตะปิดเสียง ไฟแสดงสถานะ', ['Studio quality', 'Tap-to-mute', 'Onboard controls', 'รับประกัน 2 ปี'], '1o05p5vpnGbk-udVfuJ0IZRUf3pRQa7Z6.jpg'),
+  p('JNPG-MIC-005', 'Maono PD100X RGB', 'Maono', 'microphones', 1990, 6, 'ไมค์ไดนามิก USB-C และ XLR ไฟ RGB ปุ่ม mute สัมผัส มีช่องหูฟัง', ['Dynamic', 'USB-C + XLR', 'RGB', 'Gain / monitor knobs', 'รับประกัน 1 ปี'], '1-ag1u0kAPyU63dv2bLjVb7_s8cuRPQfE.jpg'),
+  p('JNPG-MIC-006', 'JNPG Sample Clip-on Mic', 'JNPG Sample', 'microphones', 250, 0, F, ['Clip-on (sample)', '3.5mm (sample)'], null, 'fictional'),
+];
+
+export interface SeedPromotion { key: string; title: string; alt: string; image: string; sortOrder: number }
+
+/** Promotion banners from the Owner's Drive folder "Promotion" (file in assets/seed-images/promotions). */
+export const promotions: SeedPromotion[] = [
+  { key: 'promotion-1', title: 'JNPG IT Promotion', alt: 'JNPG IT promotion banner', image: 'promotion1.jpg', sortOrder: 1 },
 ];
