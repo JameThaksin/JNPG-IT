@@ -41,3 +41,7 @@ desktop.ini
 !.vscode/extensions.json
 *credentials*.env
 __pycache__/
+
+# Plesk: release artifacts and the (always empty) public document root
+release/
+/public/*
