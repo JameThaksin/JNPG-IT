@@ -13,7 +13,7 @@ Status: Draft v1 (M1-001). Satisfies REQ-B02, B03, B09, B12. Business rules refe
 | Timestamps | `createdAt`, `updatedAt` (`Date`, UTC) via Mongoose `timestamps: true` |
 | Strings | Trimmed; length limits enforced by Zod and by `$jsonSchema` |
 | Validation | Two layers: Zod at API boundary (primary), MongoDB `$jsonSchema` validator `validationLevel: strict` (safety net). Mongoose `strict: true` drops unknown fields. |
-| Deletes | Products and categories use `isActive` soft delete when referenced (BR-10) |
+| Deletes | Products are hard-deleted (ADR-003; orders keep snapshots, carts are cleaned in the same transaction). Categories are refused while referenced. |
 
 ## 2. Entity relationships
 

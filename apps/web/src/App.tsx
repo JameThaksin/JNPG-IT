@@ -14,7 +14,7 @@ import { AdminAuthProvider, RequireAdmin } from './admin/auth';
 import AdminLayout from './admin/AdminLayout';
 import LoginPage from './admin/LoginPage';
 import DashboardPage from './admin/DashboardPage';
-import ProductsPage from './admin/ProductsPage';
+import ProductsPage, { ProductFormPage } from './admin/ProductsPage';
 import CategoriesPage from './admin/CategoriesPage';
 import PromotionsPage from './admin/PromotionsPage';
 import OrdersPage from './admin/OrdersPage';
@@ -68,6 +68,8 @@ export default function App() {
           <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
             <Route index element={<DashboardPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="products/new" element={<ProductFormPage />} />
+            <Route path="products/:id/edit" element={<ProductFormPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="promotions" element={<PromotionsPage />} />
             <Route path="orders" element={<OrdersPage />} />

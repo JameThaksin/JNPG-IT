@@ -42,6 +42,9 @@ desktop.ini
 *credentials*.env
 __pycache__/
 
+# Built website (Vite outDir), served by Express from apps/api/public
+apps/api/public/
+
 # Plesk: release artifacts and the (always empty) public document root
 release/
 /public/*

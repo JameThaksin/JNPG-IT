@@ -67,7 +67,7 @@ Team members and resume links (from the brief; no roles or other personal data a
 | REQ-E02 | Customer views own order history | [E] |
 | REQ-E03 | Admin manages categories | [E] |
 | REQ-E04 | Admin views all orders and changes status | [E] |
-| REQ-E05 | Admin deactivates (soft-deletes) products instead of hard delete when ordered before | [E] |
+| REQ-E05 | ~~Admin deactivates (soft-deletes) products instead of hard delete when ordered before~~ Superseded by ADR-003 (hard delete; order snapshots kept) | [E] |
 | REQ-E06 | Stock shown on product page; out-of-stock cannot be ordered | [E] |
 | REQ-E07 | Pagination on product and order lists | [E] |
 | REQ-E08 | Audit log of admin actions | [E] |
@@ -157,6 +157,6 @@ Admin logs in through the same `/login` page; the UI shows admin navigation only
 | BR-07 | No payment is captured. New orders start as `pending`. Admin moves them through `pending → confirmed → shipped → delivered`; `pending|confirmed → cancelled`. |
 | BR-08 | Cancelling an order restores its stock in the same transaction. |
 | BR-09 | Shipping fee: flat rate from config (`SHIPPING_FEE_SATANG`, default 5000 = ฿50), free when subtotal ≥ `FREE_SHIPPING_THRESHOLD_SATANG`. Values are assumptions, adjustable. |
-| BR-10 | A product that appears in any order cannot be hard-deleted; it is deactivated instead. |
+| BR-10 | ~~A product that appears in any order cannot be hard-deleted~~ Superseded by ADR-003: products are hard-deleted; order line snapshots keep the history. |
 | BR-11 | Customers can only read their own orders; admins can read all. |
 | BR-12 | Order numbers are human-readable (`ORD-YYYYMMDD-XXXXXX`) and unique. |

@@ -1,11 +1,12 @@
-import { Types } from 'mongoose';
+import mongoose, { Types } from 'mongoose';
 import { z } from 'zod';
+import { Cart } from '../models/Cart.js';
 import { Category } from '../models/Category.js';
 import { invalidateSearchIndex } from './search.js';
 import { Order, ORDER_STATUSES } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Promotion } from '../models/Promotion.js';
-import { findImage } from './images.js';
+import { deleteImageIfUnreferenced, findImage } from './images.js';
 import { ShopError } from './shop.js';
 
 export const LOW_STOCK_THRESHOLD = 5;
@@ -131,6 +132,8 @@ const ProductBody = z.object({
 }).strict();
 export const ProductCreate = ProductBody;
 export const ProductUpdate = ProductBody.partial().strict();
+/** PUT = full replacement of every editable field. Server-owned fields (_id, inventoryRevision, isActive, deletedAt, dataSource, timestamps) are not accepted (.strict()). */
+export const ProductReplace = ProductBody.extend({ imageFileId: z.string().regex(/^[a-f0-9]{24}$/).nullable() }).strict();
 
 async function assertCategory(id: string) {
   if (!(await Category.exists({ _id: oid(id) }))) throw new ShopError(400, 'VALIDATION_ERROR', 'Category not found');
@@ -157,9 +160,44 @@ export async function adminUpdateProduct(id: string, body: z.infer<typeof Produc
   return adminGetProduct(id);
 }
 
-/** "Delete" = archive (soft delete). Orders keep their snapshots; the product disappears from the storefront. */
-export async function adminArchiveProduct(id: string, archived: boolean) {
-  const r = await Product.updateOne({ _id: oid(id) }, { $set: { isActive: !archived, deletedAt: archived ? new Date() : null } });
+/** PUT: replaces all editable fields at once (missing fields are a 400, not "keep the old value"). Reuses the PATCH path. */
+export async function adminReplaceProduct(id: string, body: z.infer<typeof ProductReplace>) {
+  return adminUpdateProduct(id, body);
+}
+
+/**
+ * DELETE = HARD delete: the product document is removed from MongoDB (deleteOne via findOneAndDelete).
+ * In ONE transaction the product is deleted and its lines are pulled from every cart, so a concurrent checkout
+ * (which writes the same product and cart inside its own transaction) either commits first and keeps its order,
+ * or retries after the delete and no longer sees the line. Orders are never touched: they keep their sku/name/price
+ * snapshots. The search index is invalidated after commit. The GridFS image is removed only when it was uploaded
+ * in Admin and nothing else (another product, a promotion, a cut-out variant) references it.
+ */
+export async function adminDeleteProduct(id: string) {
+  const _id = oid(id);
+  const session = await mongoose.startSession();
+  let removed: { sku: string; imageFileId: Types.ObjectId | null } | null = null;
+  let cartsUpdated = 0;
+  try {
+    await session.withTransaction(async () => {
+      const p = await Product.findOneAndDelete({ _id }, { session }).select({ sku: 1, imageFileId: 1 }).lean();
+      if (!p) throw new ShopError(404, 'NOT_FOUND', 'Product not found');
+      const c = await Cart.updateMany({ 'items.productId': _id }, { $pull: { items: { productId: _id } } }, { session });
+      removed = { sku: p.sku, imageFileId: (p.imageFileId as Types.ObjectId | null) ?? null };
+      cartsUpdated = c.modifiedCount;
+    });
+  } finally {
+    await session.endSession();
+  }
+  invalidateSearchIndex();
+  const r = removed as { sku: string; imageFileId: Types.ObjectId | null } | null;
+  const imageDeleted = r?.imageFileId ? await deleteImageIfUnreferenced(r.imageFileId) : false;
+  return { id, sku: r?.sku ?? '', deleted: true, cartsUpdated, imageDeleted };
+}
+
+/** Restore a product archived by the old soft-delete (pre-hard-delete data only; DELETE no longer archives). */
+export async function adminRestoreProduct(id: string) {
+  const r = await Product.updateOne({ _id: oid(id) }, { $set: { isActive: true, deletedAt: null } });
   if (r.matchedCount === 0) throw new ShopError(404, 'NOT_FOUND', 'Product not found');
   invalidateSearchIndex();
   return adminGetProduct(id);

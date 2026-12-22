@@ -1,6 +1,7 @@
 // Fallback when the Plesk Git build fails: build locally, then package ONLY what the server needs.
 // Usage (repo root):  npm.cmd run package:plesk   ->  release/jnpg-plesk-<sha>.zip
-// Never includes .env, *credentials*, source, tests, node_modules or the public/ document root.
+// Never includes .env, *credentials*, source, tests, node_modules or the root public/ document root
+// (the website itself ships as apps/api/public, served by Express with express.static).
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,9 +10,9 @@ const root = process.cwd();
 const sha = execSync('git rev-parse --short HEAD').toString().trim();
 const out = path.join(root, 'release', 'jnpg-plesk');
 const zip = path.join(root, 'release', `jnpg-plesk-${sha}.zip`);
-const include = ['app.js', 'package.json', 'package-lock.json', 'apps/api/package.json', 'apps/web/package.json', 'apps/api/dist', 'apps/web/dist'];
+const include = ['app.js', 'package.json', 'package-lock.json', 'apps/api/package.json', 'apps/web/package.json', 'apps/api/dist', 'apps/api/public'];
 
-for (const p of ['apps/api/dist/index.js', 'apps/web/dist/index.html']) {
+for (const p of ['apps/api/dist/index.js', 'apps/api/public/index.html']) {
   if (!fs.existsSync(path.join(root, p))) throw new Error(`missing ${p}: run "npm run build" first`);
 }
 fs.rmSync(out, { recursive: true, force: true });

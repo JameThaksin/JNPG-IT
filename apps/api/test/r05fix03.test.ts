@@ -109,8 +109,8 @@ test('S5 products added / edited in Admin are searchable immediately (incl. DB-s
   await adminAgent.patch(`/api/admin/products/${id}`).set('x-csrf-token', csrf).send({ name: 'Quuxly Pro Board' }).expect(200);
   assert.equal((await find('quuxly')).data[0].id, id);
   assert.equal((await find('zorblax pro')).meta.total, 1); // brand still Zorblax + "pro" from new name
-  await adminAgent.delete(`/api/admin/products/${id}`).set('x-csrf-token', csrf).expect(200); // archive
-  assert.equal((await find('quuxly')).meta.total, 0, 'archived product leaves search results');
+  await adminAgent.delete(`/api/admin/products/${id}`).set('x-csrf-token', csrf).expect(200); // hard delete
+  assert.equal((await find('quuxly')).meta.total, 0, 'deleted product leaves search results');
 });
 
 test('S6 category aliases live in MongoDB and are editable from Admin (no code change)', async () => {

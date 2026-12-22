@@ -191,13 +191,16 @@ test('16 admin sees orders, updates status; cancel returns stock; history surviv
   assert.deepEqual(detail.statusHistory.map((h: { status: string }) => h.status), ['pending', 'confirmed', 'cancelled']);
 });
 
-test('6 archive (soft delete) hides the product but keeps it and its orders', async () => {
-  await adminAgent.delete(`/api/admin/products/${newProductId}`).set('x-csrf-token', csrf).expect(200);
+test('6 delete (hard delete) removes the product document but keeps its orders (snapshots)', async () => {
+  const del = await adminAgent.delete(`/api/admin/products/${newProductId}`).set('x-csrf-token', csrf).expect(200);
+  assert.equal(del.body.data.deleted, true);
+  assert.equal(await Product.countDocuments({ _id: newProductId }), 0);
   await request(app).get('/api/products/JNPG-TST-001').expect(404);
-  assert.equal((await Product.findById(newProductId).lean())!.isActive, false);
-  assert.ok((await Order.countDocuments({ 'items.productId': new mongoose.Types.ObjectId(newProductId) })) >= 1);
-  await adminAgent.post(`/api/admin/products/${newProductId}/restore`).set('x-csrf-token', csrf).expect(200);
-  await request(app).get('/api/products/JNPG-TST-001').expect(200);
+  await adminAgent.get(`/api/admin/products/${newProductId}`).expect(404);
+  await adminAgent.delete(`/api/admin/products/${newProductId}`).set('x-csrf-token', csrf).expect(404);
+  const orders = await Order.find({ 'items.productId': new mongoose.Types.ObjectId(newProductId) }).lean();
+  assert.ok(orders.length >= 1);
+  assert.ok(orders.every((o) => o.items.some((i) => i.sku === 'JNPG-TST-001' && i.name.length > 0)), 'order snapshot kept');
 });
 
 test('dashboard numbers come from aggregation over real data', async () => {

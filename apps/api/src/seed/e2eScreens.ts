@@ -44,7 +44,7 @@ const username = 'e2e-screens';
 const password = `E2e${crypto.randomBytes(18).toString('base64url')}9a`;
 await createAdmin(username, password, true);
 
-const server = createApp({ webDist: path.resolve(here, '../../../web/dist') }).listen(0);
+const server = createApp({ publicDir: path.resolve(here, '../../public') }).listen(0);
 const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 const browser = await chromium.launch();
 const shot = (p: Page, n: string, full = false) => p.screenshot({ path: path.join(OUT, `${n}.png`), fullPage: full });

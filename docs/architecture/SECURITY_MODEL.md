@@ -101,7 +101,7 @@ Additional: clickjacking (`frame-ancestors 'none'`), dependency vulnerabilities 
 | Integration tests for T1–T10 (listed above) | Every PR (CI) |
 | `npm audit --audit-level=high`, Dependabot | Every PR / weekly |
 | `gitleaks` secret scan | Every PR |
-| Bundle check for `mongodb` strings in `apps/web/dist` | Every PR |
+| Bundle check for `mongodb` strings in `apps/api/public` (built website) | Every PR |
 | ESLint security rules (`no-dangerously-set-inner-html`, `eslint-plugin-security`) | Every PR |
 | OWASP ZAP baseline scan against staging | Before each release |
 | Manual checklist review (this document) | Milestone end / Codex audit |

@@ -70,8 +70,9 @@ Offset pagination is acceptable at this scale (≤ thousands of docs). All filte
 | GET | `/api/admin/products` | admin | All products incl. inactive | B07 |
 | POST | `/api/admin/products` | admin | Create | B07 |
 | GET | `/api/admin/products/:id` | admin | Read | B07 |
-| PATCH | `/api/admin/products/:id` | admin | Update | B07 |
-| DELETE | `/api/admin/products/:id` | admin | Delete (soft if ordered) | B07 |
+| PUT | `/api/admin/products/:id` | admin | Full update (all editable fields) | B07 |
+| PATCH | `/api/admin/products/:id` | admin | Partial update (kept for compatibility) | B07 |
+| DELETE | `/api/admin/products/:id` | admin | Hard delete (ADR-003) | B07 |
 | GET/POST | `/api/admin/categories` | admin | List / create | E03 |
 | PATCH/DELETE | `/api/admin/categories/:id` | admin | Update / delete (blocked if products) | E03 |
 | GET | `/api/admin/orders` | admin | All orders, filter by status | E04 |
@@ -200,7 +201,9 @@ All `/api/admin/*` routes: `requireAuth` → `requireRole('admin')` → CSRF (wr
 
 **PATCH `/api/admin/products/:id`** — partial of the same schema. Stock changes via PATCH set an absolute value (admin restock); concurrent checkout uses atomic `$inc`, so admins should prefer `stockAdjust` (`{"stockAdjust": 10}` → `$inc`, result must stay ≥ 0).
 
-**DELETE `/api/admin/products/:id`** → `204`. If the product appears in any order → sets `isActive:false` and returns `200 { data: { softDeleted: true } }`.
+**PUT `/api/admin/products/:id`** — full replacement of every editable field (`sku, name, brand, description, specs, searchKeywords, priceSatang, stock, categoryId, imageFileId`); a missing field is `400`, server-owned fields (`_id, inventoryRevision, isActive, deletedAt, dataSource`) are rejected as unknown. `409 DUPLICATE_SKU`.
+
+**DELETE `/api/admin/products/:id`** → `200 { data: { id, sku, deleted: true, cartsUpdated, imageDeleted } }`. Hard delete (ADR-003): the document is removed; orders keep their snapshots; cart lines are removed in the same transaction. `404` when it does not exist.
 
 **GET `/api/admin/orders`** — query `status`, `q` (orderNumber or customer email), `from`, `to`, paging.
 
