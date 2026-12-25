@@ -1,0 +1,531 @@
+{
+  "generated": "2026-12-22T17:17:51.817Z",
+  "commitBase": "2df57ed",
+  "dbAlias": "jnpg_dev",
+  "server": "node apps/api/dist/index.js (built), restarted once mid-run",
+  "note": "Temporary admin created for this run and removed afterwards. Cookies and CSRF tokens are not recorded.",
+  "http": [
+    {
+      "step": "login (session cookie + CSRF token)",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": {
+        "username": "<temp admin>",
+        "password": "<redacted>"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "user": {
+            "username": "fs-e2e-904850",
+            "role": "admin"
+          },
+          "csrfToken": "<redacted>"
+        }
+      }
+    },
+    {
+      "step": "GET categories",
+      "method": "GET",
+      "path": "/api/admin/categories",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": "[5 items]"
+      }
+    },
+    {
+      "step": "GET list",
+      "method": "GET",
+      "path": "/api/admin/products?limit=5",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": "[5 items]",
+        "meta": {
+          "page": 1,
+          "limit": 5,
+          "total": 30,
+          "totalPages": 6
+        }
+      }
+    },
+    {
+      "step": "POST create",
+      "method": "POST",
+      "path": "/api/admin/products",
+      "request": {
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ Full Stack",
+        "brand": "JNPG",
+        "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+        "specs": [
+          "Hot-swap"
+        ],
+        "searchKeywords": [],
+        "priceSatang": 159000,
+        "stock": 12,
+        "categoryId": "6b09187e6b48d285993e2268",
+        "imageFileId": null
+      },
+      "status": 201,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "name": "คีย์บอร์ดทดสอบ Full Stack",
+          "brand": "JNPG",
+          "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+          "specs": [
+            "Hot-swap"
+          ],
+          "searchKeywords": [],
+          "priceSatang": 159000,
+          "stock": 12,
+          "isActive": true,
+          "dataSource": "owner-pdf",
+          "imageFileId": null,
+          "imageUrl": "",
+          "category": {
+            "id": "6b09187e6b48d285993e2268",
+            "name": "Keyboards",
+            "slug": "keyboards"
+          },
+          "categoryId": "6b09187e6b48d285993e2268",
+          "updatedAt": "2026-12-22T17:17:55.148Z"
+        }
+      }
+    },
+    {
+      "step": "GET by id",
+      "method": "GET",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "name": "คีย์บอร์ดทดสอบ Full Stack",
+          "brand": "JNPG",
+          "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+          "specs": [
+            "Hot-swap"
+          ],
+          "searchKeywords": [],
+          "priceSatang": 159000,
+          "stock": 12,
+          "isActive": true,
+          "dataSource": "owner-pdf",
+          "imageFileId": null,
+          "imageUrl": "",
+          "category": {
+            "id": "6b09187e6b48d285993e2268",
+            "name": "Keyboards",
+            "slug": "keyboards"
+          },
+          "categoryId": "6b09187e6b48d285993e2268",
+          "updatedAt": "2026-12-22T17:17:55.148Z"
+        }
+      }
+    },
+    {
+      "step": "PUT full update",
+      "method": "PUT",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": {
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+        "brand": "JNPG",
+        "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+        "specs": [
+          "Hot-swap"
+        ],
+        "searchKeywords": [],
+        "priceSatang": 149000,
+        "stock": 8,
+        "categoryId": "6b09187e6b48d285993e2268",
+        "imageFileId": null
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+          "brand": "JNPG",
+          "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+          "specs": [
+            "Hot-swap"
+          ],
+          "searchKeywords": [],
+          "priceSatang": 149000,
+          "stock": 8,
+          "isActive": true,
+          "dataSource": "owner-pdf",
+          "imageFileId": null,
+          "imageUrl": "",
+          "category": {
+            "id": "6b09187e6b48d285993e2268",
+            "name": "Keyboards",
+            "slug": "keyboards"
+          },
+          "categoryId": "6b09187e6b48d285993e2268",
+          "updatedAt": "2026-12-22T17:17:55.542Z"
+        }
+      }
+    },
+    {
+      "step": "PUT missing field → 400",
+      "method": "PUT",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": {
+        "sku": "FS-DEMO-MXYYVYE8"
+      },
+      "status": 400,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Invalid input",
+          "details": [
+            {
+              "path": "name",
+              "message": "Required"
+            },
+            {
+              "path": "brand",
+              "message": "Required"
+            },
+            {
+              "path": "description",
+              "message": "Required"
+            },
+            {
+              "path": "priceSatang",
+              "message": "Required"
+            },
+            {
+              "path": "stock",
+              "message": "Required"
+            },
+            {
+              "path": "categoryId",
+              "message": "Required"
+            },
+            {
+              "path": "imageFileId",
+              "message": "Required"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "PUT invalid id → 400",
+      "method": "PUT",
+      "path": "/api/admin/products/abc",
+      "request": {
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ Full Stack",
+        "brand": "JNPG",
+        "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+        "specs": [
+          "Hot-swap"
+        ],
+        "searchKeywords": [],
+        "priceSatang": 159000,
+        "stock": 12,
+        "categoryId": "6b09187e6b48d285993e2268",
+        "imageFileId": null
+      },
+      "status": 400,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Invalid input",
+          "details": [
+            {
+              "path": "",
+              "message": "Invalid"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "GET by id after real server restart (no reseed)",
+      "method": "GET",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+          "brand": "JNPG",
+          "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+          "specs": [
+            "Hot-swap"
+          ],
+          "searchKeywords": [],
+          "priceSatang": 149000,
+          "stock": 8,
+          "isActive": true,
+          "dataSource": "owner-pdf",
+          "imageFileId": null,
+          "imageUrl": "",
+          "category": {
+            "id": "6b09187e6b48d285993e2268",
+            "name": "Keyboards",
+            "slug": "keyboards"
+          },
+          "categoryId": "6b09187e6b48d285993e2268",
+          "updatedAt": "2026-12-22T17:17:55.542Z"
+        }
+      }
+    },
+    {
+      "step": "public GET by SKU",
+      "method": "GET",
+      "path": "/api/products/FS-DEMO-MXYYVYE8",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+          "brand": "JNPG",
+          "description": "สินค้าทดสอบสำหรับหลักฐาน CRUD",
+          "priceSatang": 149000,
+          "stock": 8,
+          "inStock": true,
+          "imageUrl": "",
+          "specs": [
+            "Hot-swap"
+          ],
+          "dataSource": "owner-pdf",
+          "category": {
+            "id": "6b09187e6b48d285993e2268",
+            "name": "Keyboards",
+            "slug": "keyboards"
+          }
+        }
+      }
+    },
+    {
+      "step": "DELETE (hard delete)",
+      "method": "DELETE",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": {
+          "id": "6b2ab0c3d24faadef155d89d",
+          "sku": "FS-DEMO-MXYYVYE8",
+          "deleted": true,
+          "cartsUpdated": 0,
+          "imageDeleted": false
+        }
+      }
+    },
+    {
+      "step": "GET by id after delete → 404",
+      "method": "GET",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": null,
+      "status": 404,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Product not found"
+        }
+      }
+    },
+    {
+      "step": "public GET after delete → 404",
+      "method": "GET",
+      "path": "/api/products/FS-DEMO-MXYYVYE8",
+      "request": null,
+      "status": 404,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Product not found"
+        }
+      }
+    },
+    {
+      "step": "public search after delete",
+      "method": "GET",
+      "path": "/api/products?q=FS-DEMO-MXYYVYE8",
+      "request": null,
+      "status": 200,
+      "contentType": "application/json",
+      "response": {
+        "data": "[0 items]",
+        "meta": {
+          "page": 1,
+          "limit": 12,
+          "total": 0,
+          "totalPages": 0
+        }
+      }
+    },
+    {
+      "step": "DELETE again → 404",
+      "method": "DELETE",
+      "path": "/api/admin/products/6b2ab0c3d24faadef155d89d",
+      "request": null,
+      "status": 404,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Product not found"
+        }
+      }
+    },
+    {
+      "step": "page /",
+      "method": "GET",
+      "path": "/",
+      "request": null,
+      "status": 200,
+      "contentType": "text/html",
+      "response": "text/html; charset=UTF-8 (585 bytes)"
+    },
+    {
+      "step": "page /products",
+      "method": "GET",
+      "path": "/products",
+      "request": null,
+      "status": 200,
+      "contentType": "text/html",
+      "response": "text/html; charset=UTF-8 (585 bytes)"
+    },
+    {
+      "step": "page /admin/products",
+      "method": "GET",
+      "path": "/admin/products",
+      "request": null,
+      "status": 200,
+      "contentType": "text/html",
+      "response": "text/html; charset=UTF-8 (585 bytes)"
+    },
+    {
+      "step": "page /admin/products/new",
+      "method": "GET",
+      "path": "/admin/products/new",
+      "request": null,
+      "status": 200,
+      "contentType": "text/html",
+      "response": "text/html; charset=UTF-8 (585 bytes)"
+    },
+    {
+      "step": "page /admin/products/6b2ab0c3d24faadef155d89d/edit",
+      "method": "GET",
+      "path": "/admin/products/6b2ab0c3d24faadef155d89d/edit",
+      "request": null,
+      "status": 200,
+      "contentType": "text/html",
+      "response": "text/html; charset=UTF-8 (585 bytes)"
+    },
+    {
+      "step": "static asset from public/",
+      "method": "GET",
+      "path": "/assets/index-CMwQc2uT.js",
+      "request": null,
+      "status": 200,
+      "contentType": "application/javascript",
+      "response": "application/javascript; charset=UTF-8 (252501 bytes)"
+    },
+    {
+      "step": "unknown API → JSON 404",
+      "method": "GET",
+      "path": "/api/does-not-exist",
+      "request": null,
+      "status": 404,
+      "contentType": "application/json",
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Route not found"
+        }
+      }
+    },
+    {
+      "step": "logout",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "request": null,
+      "status": 204,
+      "contentType": "",
+      "response": " (0 bytes)"
+    }
+  ],
+  "mongodb": [
+    {
+      "when": "before",
+      "productsCount": 30
+    },
+    {
+      "when": "after POST",
+      "doc": {
+        "_id": "6b2ab0c3d24faadef155d89d",
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ Full Stack",
+        "brand": "JNPG",
+        "priceSatang": 159000,
+        "stock": 12,
+        "inventoryRevision": 0
+      }
+    },
+    {
+      "when": "after PUT",
+      "doc": {
+        "_id": "6b2ab0c3d24faadef155d89d",
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+        "brand": "JNPG",
+        "priceSatang": 149000,
+        "stock": 8,
+        "inventoryRevision": 1
+      }
+    },
+    {
+      "when": "server stopped",
+      "doc": {
+        "_id": "6b2ab0c3d24faadef155d89d",
+        "sku": "FS-DEMO-MXYYVYE8",
+        "name": "คีย์บอร์ดทดสอบ (แก้ไขด้วย PUT)",
+        "brand": "JNPG",
+        "priceSatang": 149000,
+        "stock": 8,
+        "inventoryRevision": 1
+      }
+    },
+    {
+      "when": "after DELETE",
+      "countDocuments_id": 0
+    },
+    {
+      "when": "end",
+      "productsCount": 30
+    }
+  ]
+}

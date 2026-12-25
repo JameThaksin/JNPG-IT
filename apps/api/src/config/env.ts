@@ -14,14 +14,22 @@ const EnvSchema = z.object({
   MONGODB_DB_NAME: z.string().min(1).default('jnpg_dev'),
 });
 
-export type Env = z.infer<typeof EnvSchema>;
+export type Env = z.infer<typeof EnvSchema> & { passenger: boolean };
+
+/** Phusion Passenger (Plesk) defines a global PhusionPassenger object and sets PASSENGER_APP_ENV. */
+export function isPassenger(source: NodeJS.ProcessEnv = process.env): boolean {
+  return typeof (globalThis as { PhusionPassenger?: unknown }).PhusionPassenger !== 'undefined' || Boolean(source.PASSENGER_APP_ENV);
+}
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = EnvSchema.safeParse(source);
+  // Under Passenger the web server owns the socket and PORT may be a non-numeric value, so it is ignored there.
+  // Everywhere else (Render, local) PORT keeps its strict 1-65535 validation.
+  const passenger = isPassenger(source);
+  const parsed = EnvSchema.safeParse(passenger ? { ...source, PORT: undefined } : source);
   if (!parsed.success) {
     // Never print values: they may contain credentials.
     const names = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     throw new Error(`Invalid environment configuration: ${names}`);
   }
-  return parsed.data;
+  return { ...parsed.data, passenger };
 }

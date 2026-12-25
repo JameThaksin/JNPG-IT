@@ -26,9 +26,13 @@ admin.post('/images', express.raw({ type: ['image/jpeg', 'image/png', 'image/web
 admin.get('/products', wrap(async (req, res) => res.json(await A.adminListProducts(parse(A.AdminProductQuery, req.query)))));
 admin.get('/products/:id', wrap(async (req, res) => res.json({ data: await A.adminGetProduct(parse(Id, req.params.id)) })));
 admin.post('/products', wrap(async (req, res) => res.status(201).json({ data: await A.adminCreateProduct(parse(A.ProductCreate, req.body)) })));
+// PUT = full update (every editable field required); PATCH = partial update (kept for backward compatibility).
+admin.put('/products/:id', wrap(async (req, res) => res.json({ data: await A.adminReplaceProduct(parse(Id, req.params.id), parse(A.ProductReplace, req.body)) })));
 admin.patch('/products/:id', wrap(async (req, res) => res.json({ data: await A.adminUpdateProduct(parse(Id, req.params.id), parse(A.ProductUpdate, req.body)) })));
-admin.delete('/products/:id', wrap(async (req, res) => res.json({ data: await A.adminArchiveProduct(parse(Id, req.params.id), true) })));
-admin.post('/products/:id/restore', wrap(async (req, res) => res.json({ data: await A.adminArchiveProduct(parse(Id, req.params.id), false) })));
+// DELETE = hard delete (document removed from MongoDB; order snapshots are kept).
+admin.delete('/products/:id', wrap(async (req, res) => res.json({ data: await A.adminDeleteProduct(parse(Id, req.params.id)) })));
+// Restores products archived by the former soft delete.
+admin.post('/products/:id/restore', wrap(async (req, res) => res.json({ data: await A.adminRestoreProduct(parse(Id, req.params.id)) })));
 
 admin.get('/categories', wrap(async (_req, res) => res.json({ data: await A.adminListCategories() })));
 admin.post('/categories', wrap(async (req, res) => res.status(201).json({ data: await A.adminCreateCategory(parse(A.CategoryCreate, req.body)) })));

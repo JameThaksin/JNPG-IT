@@ -1,0 +1,17 @@
+Browser run 2026-12-22T17:19:11.576Z · DB alias jnpg_dev · built server · temporary admin removed afterwards
+
+empty form submit blocked by DOM validation: was-validated + 5 invalid fields, error="กรุณากรอกข้อมูลให้ครบและถูกต้อง (ช่องที่มีกรอบสีแดง)"
+after POST from web form: MongoDB has FS-UI-MXYYX1L2 name="คีย์บอร์ดทดสอบผ่านหน้าเว็บ" price=129000
+edit page URL: /admin/products/6b2ab105bf67b6b856b2c227/edit
+after PUT from web form: MongoDB name="คีย์บอร์ดทดสอบ (แก้ไขผ่าน PUT)" price=99000
+after DELETE from web: MongoDB countDocuments({sku}) = 0
+reload deep link /admin/products/new: form rendered
+mobile 375px horizontal overflow on form page: false
+
+Network (admin product writes from the web form):
+POST /api/admin/products content-type=application/json body={"sku":"FS-UI-MXYYX1L2","name":"คีย์บอร์ดทดสอบผ่านหน้าเว็บ","brand":"JNPG","description":"เพิ่มจากหน้าฟอร์ม /admin/products/new","specs":[],"searchKeywords":[],
+  → 201 POST /api/admin/products
+PUT /api/admin/products/6b2ab105bf67b6b856b2c227 content-type=application/json body={"sku":"FS-UI-MXYYX1L2","name":"คีย์บอร์ดทดสอบ (แก้ไขผ่าน PUT)","brand":"JNPG","description":"เพิ่มจากหน้าฟอร์ม /admin/products/new","specs":[],"searchKeywords"
+  → 200 PUT /api/admin/products/6b2ab105bf67b6b856b2c227
+DELETE /api/admin/products/6b2ab105bf67b6b856b2c227 content-type= body=
+  → 200 DELETE /api/admin/products/6b2ab105bf67b6b856b2c227

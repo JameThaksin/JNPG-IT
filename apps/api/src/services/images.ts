@@ -54,3 +54,30 @@ export async function storeImageBuffer(data: Buffer, filename: string, declaredT
   await new Promise<void>((resolve, reject) => { upload.once('finish', () => resolve()).once('error', reject); upload.end(data); });
   return { id: upload.id as Types.ObjectId, contentType, bytes: data.length };
 }
+
+/**
+ * Called after a product hard delete. Removes the GridFS file only when ALL hold:
+ *  - it was uploaded in Admin (metadata.uploadedBy) — seed originals (sourceKey) and cut-outs (variantOf) are kept;
+ *  - no product or promotion still references it, and no cut-out variant points at it.
+ * Orders store no image ids, so order history never needs it. Failures are logged, never thrown: the product
+ * delete has already committed and a leftover file is harmless.
+ */
+export async function deleteImageIfUnreferenced(id: Types.ObjectId): Promise<boolean> {
+  try {
+    const f = await findImage(id);
+    const meta = (f?.metadata ?? {}) as Record<string, unknown>;
+    if (!f || meta.sourceKey || meta.variantOf || !meta.uploadedBy) return false;
+    const db = mongoose.connection.db!;
+    const [products, promotions, variant] = await Promise.all([
+      db.collection('products').countDocuments({ imageFileId: id }, { limit: 1 }),
+      db.collection('promotions').countDocuments({ imageFileId: id }, { limit: 1 }),
+      bucket().find({ 'metadata.variantOf': id }).limit(1).hasNext(),
+    ]);
+    if (products || promotions || variant) return false;
+    await bucket().delete(id);
+    return true;
+  } catch (e) {
+    console.error('[images] cleanup skipped:', e instanceof Error ? e.message : e);
+    return false;
+  }
+}

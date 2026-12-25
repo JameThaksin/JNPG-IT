@@ -25,6 +25,9 @@ export async function viewCart(cartId: string | undefined): Promise<CartView> {
   if (!cart || cart.items.length === 0) return { items: [], itemCount: 0, subtotalSatang: 0, hasProblems: false };
   const products = await Product.find({ _id: { $in: cart.items.map((i) => i.productId) } }).lean();
   const byId = new Map(products.map((p) => [String(p._id), p]));
+  // Lines whose product was hard-deleted (e.g. added in the instant before the delete committed) are pruned.
+  const gone = cart.items.filter((i) => !byId.has(String(i.productId))).map((i) => i.productId);
+  if (gone.length) await Cart.updateOne({ cartId }, { $pull: { items: { productId: { $in: gone } } } });
   const items: CartLine[] = [];
   for (const i of cart.items) {
     const p = byId.get(String(i.productId));
@@ -128,6 +131,7 @@ export async function checkout(cartId: string, input: CheckoutInput) {
         ).lean();
         if (!p) {
           const cur = await Product.findById(line.productId, { name: 1, stock: 1, isActive: 1 }).session(session).lean();
+          if (!cur) throw new ShopError(409, 'PRODUCT_REMOVED', 'สินค้าบางรายการถูกลบออกจากร้านแล้ว ระบบนำออกจากตะกร้าให้แล้ว กรุณาตรวจสอบตะกร้าอีกครั้ง', { productId: String(line.productId) });
           throw new ShopError(409, 'INSUFFICIENT_STOCK', `${cur?.name ?? 'สินค้า'} มีไม่พอ (คงเหลือ ${cur?.isActive ? cur.stock : 0})`, { productId: String(line.productId) });
         }
         items.push({ productId: p._id, sku: p.sku, name: p.name, priceSatang: p.priceSatang, qty: line.qty, lineTotalSatang: p.priceSatang * line.qty });
@@ -149,6 +153,10 @@ export async function checkout(cartId: string, input: CheckoutInput) {
     if (code === 11000 || code === 'CART_EMPTY' || code === 'INSUFFICIENT_STOCK') {
       const o = await Order.findOne({ idempotencyKey: input.idempotencyKey }).lean();
       if (o && o.cartId === cartId) return { order: orderDto(o), duplicate: true };
+    }
+    if (code === 'PRODUCT_REMOVED') {
+      const pid = ((e as ShopError).details as { productId: string }).productId;
+      await Cart.updateOne({ cartId }, { $pull: { items: { productId: new Types.ObjectId(pid) } } });
     }
     throw e;
   } finally {

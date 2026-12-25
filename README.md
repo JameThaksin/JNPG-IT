@@ -1,90 +1,118 @@
-# JNPG IT
+# JNPG IT — ร้านค้าออนไลน์อุปกรณ์ IT (Full Stack Mini Project)
 
-Online store for IT peripherals (monitors, mice, keyboards, headsets, microphones), built for the course **1322208 Database Systems and Big Data**. This is a **simulated store for a course project**: prices and stock are sample data, and nothing is sold.
+เว็บแอปพลิเคชันแบบ Full Stack สำหรับร้านขายอุปกรณ์ต่อพ่วงคอมพิวเตอร์ เช่น จอ เมาส์ คีย์บอร์ด หูฟัง และไมโครโฟน ผู้ดูแลระบบ **เพิ่ม ดู แก้ไข และลบสินค้า** ผ่านหน้าเว็บได้ และข้อมูลถูกเก็บใน MongoDB จริง
+เป็น **ร้านจำลองสำหรับงานในรายวิชา** ราคาและสต็อกเป็นข้อมูลตัวอย่าง ไม่มีการขายหรือชำระเงินจริง
 
-Based on the legacy *IT Peripheral Store* MVP (frozen). See `docs/JNPG_MONGODB_SETUP.md` to connect MongoDB.
+| ส่วน | เทคโนโลยี |
+|---|---|
+| Frontend | React 18 + Vite + TypeScript, **Bootstrap 5** (Navbar, Grid), React Router |
+| Backend | **Node.js + Express** (REST API, `req.body`, path parameter `/:id`, `express.static`) |
+| Database | **MongoDB** (Atlas หรือ replica set ในเครื่อง) ผ่าน **Mongoose** (Schema/Model), GridFS สำหรับรูป |
 
-## Quick start (JNPG-R03)
+- ข้อมูลหลัก: **สินค้า (Product)** — Schema อยู่ที่ [`apps/api/src/models/Product.ts`](apps/api/src/models/Product.ts) มีฟิลด์ `sku, name, brand, description, priceSatang, stock, categoryId, imageFileId, specs` ฯลฯ (ราคาเก็บเป็นสตางค์แบบจำนวนเต็ม)
+- เอกสารส่งงาน หลักฐาน และสคริปต์สาธิตอยู่ที่ [`docs/fullstack/`](docs/fullstack/README.md)
+
+## หน้าเว็บหลัก
+
+| หน้า | URL | หมายเหตุ |
+|---|---|---|
+| หน้าแรก | `/` | Navbar + แบนเนอร์ + สินค้าแนะนำ |
+| รายการสินค้า (หน้าร้าน) | `/products` | ค้นหา กรอง เรียง แสดงแบบ Grid |
+| รายการสินค้า (ผู้ดูแล) | `/admin/products` | ตาราง ค้นหา ลบ |
+| ฟอร์มเพิ่มสินค้า | `/admin/products/new` | ส่ง `POST` |
+| ฟอร์มแก้ไขสินค้า | `/admin/products/:id/edit` | ส่ง `PUT` |
+
+JavaScript/DOM: ฟอร์มสินค้าตรวจข้อมูลก่อนส่งด้วย `form.checkValidity()` และ `classList.add('was-validated')` ([`ProductsPage.tsx`](apps/web/src/admin/ProductsPage.tsx)) ส่วน Navbar ใช้ `document.addEventListener` ปิดเมนูเมื่อคลิกข้างนอกหรือกด Esc ([`SiteNav.tsx`](apps/web/src/components/SiteNav.tsx))
+
+## สิ่งที่ต้องมี
+
+- Node.js 20 ขึ้นไป (ทดสอบแล้วกับ Node 26) และ npm
+- MongoDB แบบ **replica set** เพราะการสั่งซื้อและการลบสินค้าใช้ transaction ใช้ได้ 2 แบบ
+  - **MongoDB Atlas** (เป็น replica set อยู่แล้ว) และต้องเพิ่ม IP ของเครื่องใน Atlas → Network Access
+  - หรือ Docker ในเครื่อง:
+    ```bash
+    docker run -d --name jnpg-mongo -p 127.0.0.1:27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+    docker exec jnpg-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+    ```
+
+## ติดตั้งและรัน
 
 ```bash
-cp .env.example .env            # set MONGODB_URI (local replica set or Atlas)
-npm install
-npm run seed                    # 5 categories, 30 products, 1 promotion (insert-only, safe to rerun)
-npm run images:import           # store images in MongoDB GridFS and link them (safe to rerun)
-npm run build && npm start      # http://localhost:4000
+# 1) ติดตั้ง dependency ตาม package-lock.json
+npm ci
+
+# 2) ตั้งค่า (ห้าม commit ไฟล์ .env)
+cp .env.example .env          # Windows: copy .env.example .env
+#    แก้ MONGODB_URI ให้เป็นของคุณเอง และ MONGODB_DB_NAME=jnpg_dev (ฐานสำหรับพัฒนา)
+
+# 3) ข้อมูลตัวอย่างสำหรับฐาน dev เท่านั้น (insert-only รันซ้ำได้)
+npm run seed                  # หมวดหมู่ 5 รายการ สินค้า 30 รายการ โปรโมชัน 1 รายการ
+npm run images:import         # เก็บรูปสินค้าใน GridFS
+npm run admin:create -- <ชื่อผู้ใช้>   # สร้างบัญชีผู้ดูแล (ระบบจะถามรหัสผ่าน ไม่ต้องพิมพ์ในคำสั่ง)
+
+# 4) build แล้ว start
+npm run build                 # build หน้าเว็บไปที่ apps/api/public และ build API ไปที่ apps/api/dist
+npm start                     # http://localhost:4000 (Express เสิร์ฟทั้ง API และหน้าเว็บ)
 ```
 
-Checks: `npm run typecheck` · `npm run test:unit` (no DB) · `npm test` (needs MongoDB at MONGODB_URI; uses database jnpg_test_smoke and drops it afterwards).
+โหมดพัฒนา (hot reload): เปิด 2 terminal รัน `npm run dev:api` (port 4000) และ `npm run dev:web` (http://localhost:5173 ส่งต่อ `/api` ไปที่ 4000)
 
-API: `GET /api/health`, `/api/categories`, `/api/products?q=&category=&sort=&page=&limit=`, `/api/products/:idOrSku`, `/api/promotions`, `/api/images/:id` (GridFS).
+**express.static จากโฟลเดอร์ public:** `npm run build` ให้ Vite สร้างไฟล์หน้าเว็บไว้ที่ `apps/api/public/` ซึ่งเป็นไฟล์ที่ generate ขึ้นและไม่อยู่ใน git จากนั้น Express เสิร์ฟด้วย `express.static(publicDir)` ([`apps/api/src/app.ts`](apps/api/src/app.ts)) ไฟล์ต้นฉบับของรูป/โลโก้อยู่ที่ `apps/web/public/` และจะถูกคัดลอกไปตอน build
 
----
+## คำสั่งตรวจสอบ
 
-## Legacy README (IT Peripheral Store)
-
-# IT Peripheral Store
-
-A responsive e-commerce web application for IT peripherals, built as a university team project covering:
-
-- **Project A — Startup Landing Page** (Bootstrap landing page, features, About Team page, social links, resume links)
-- **Project B — Database & Big Data** (MongoDB-backed store with customer/admin roles, product CRUD, search and filtering, cart and persisted orders)
-
-## Status
-
-Architecture and design phase (M1) complete. Application code has not been scaffolded yet.
-
-## Planned stack
-
-React + Bootstrap · Node.js + Express · MongoDB Atlas (Mongoose) · Zod · REST API with server-side sessions. See [ADR-001](docs/decisions/ADR-001-TECH_STACK.md).
-
-## Documentation
-
-| Document | Purpose |
+| คำสั่ง | ทำอะไร |
 |---|---|
-| [System requirements](docs/requirements/SYSTEM_REQUIREMENTS.md) | Assignment requirements, roles, business rules |
-| [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Modular monolith layout and layering |
-| [Database design](docs/architecture/DATABASE_DESIGN.md) | MongoDB collections, indexes, transactions |
-| [API contracts](docs/architecture/API_CONTRACTS.md) | REST endpoints and authorization |
-| [Security model](docs/architecture/SECURITY_MODEL.md) | Threat model and controls |
-| [Deployment design](docs/architecture/DEPLOYMENT_DESIGN.md) | Environments, configuration, backups |
-| [Handoffs](docs/handoffs/) | Task handoff notes |
+| `npm run typecheck` | ตรวจ TypeScript ทั้ง API และเว็บ |
+| `npm run test:unit` | unit test ที่ไม่ต้องใช้ฐานข้อมูล |
+| `npm test` | ทดสอบ API กับ MongoDB จริง ต้องตั้ง `MONGODB_URI` ใน environment ก่อน แต่ละไฟล์ใช้ฐาน `jnpg_test_*` ของตัวเอง และลบทิ้งหลังทดสอบเสร็จ (มีตัวกันไม่ให้ลบฐานอื่น) |
+| `npm run build` | build ทั้งหมด |
 
-## Team
+## REST API ของข้อมูลหลัก (สินค้า)
 
-| Member | Resume |
+Resource หลักคือ `/api/admin/products` ต้อง login เป็นผู้ดูแลก่อน คำขอที่แก้ไขข้อมูลต้องส่ง header `X-CSRF-Token` ด้วย body เป็น JSON (`Content-Type: application/json`) และใช้ `req.body`
+
+| Method | Path | Body | ผลลัพธ์ |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | `{ "username", "password" }` | `200` ตั้ง cookie `jnpg_admin` และคืนค่า `csrfToken` · `401` รหัสผิด |
+| `GET` | `/api/admin/products?q=&category=&status=&page=&limit=` | – | `200 { data: [...], meta }` |
+| `GET` | `/api/admin/products/:id` | – | `200 { data }` · `404` |
+| `POST` | `/api/admin/products` | `{ sku, name, brand, description, priceSatang, stock, categoryId, specs?, searchKeywords?, imageFileId? }` | `201 { data }` · `400` ข้อมูลไม่ถูกต้อง · `409 DUPLICATE_SKU` |
+| `PUT` | `/api/admin/products/:id` | ทุกฟิลด์ที่แก้ได้ (เหมือน POST และต้องมี `imageFileId` เป็น id หรือ `null`) | `200 { data }` · `400` (ขาดฟิลด์ ส่งฟิลด์ที่ระบบเป็นเจ้าของ หรือ id ผิดรูปแบบ) · `404` · `409` |
+| `PATCH` | `/api/admin/products/:id` | บางฟิลด์ | `200` (เก็บไว้ให้ระบบเดิมใช้ได้) |
+| `DELETE` | `/api/admin/products/:id` | – | `200 { data: { deleted: true, ... } }` **ลบออกจาก MongoDB ถาวร** · `404` |
+| `POST` | `/api/auth/logout` | – | `204` |
+
+ถ้าไม่ได้ login จะได้ `401` ถ้าไม่ส่ง CSRF token จะได้ `403` การลบเป็น **Hard Delete** ([ADR-003](docs/decisions/ADR-003-PRODUCT-HARD-DELETE.md)) ออเดอร์เดิมยังแสดงได้ครบเพราะเก็บข้อมูลสินค้าไว้ในออเดอร์ตั้งแต่ตอนสั่งซื้อ (snapshot) และระบบจะลบรายการนั้นออกจากตะกร้าทุกใบให้ด้วย
+
+API หน้าร้าน (ไม่ต้อง login): `GET /api/health`, `GET /api/categories`, `GET /api/products?q=&category=&sort=&page=&limit=`, `GET /api/products/:idOrSku`, `GET /api/products/suggest?q=`, `GET /api/promotions`, `GET /api/images/:id`, ตะกร้า `GET /api/cart`, `POST /api/cart/items`, `PUT|DELETE /api/cart/items/:productId`, `POST /api/checkout`, `GET /api/orders/:orderNo`
+
+Postman collection และ environment template (ไม่มี secret): [`docs/fullstack/postman/`](docs/fullstack/postman/)
+
+## สมาชิกและหน้าที่
+
+| สมาชิก | หน้าที่ | Commit |
+|---|---|---|
+| THAKSIN SAARDAIAM | TODO: ระบุหน้าที่ | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=JameThaksin) (git name: Saardaiam Jame) |
+| Sirapat Chuaysong | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+| CHONTIDAPORN BOONBANJOB | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+| NATTAWU TSAEDIAW | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+
+> โจทย์กำหนดให้ **สมาชิกทุกคนมี commit ของตนเอง** แต่ละคนต้อง commit งานส่วนที่ตนรับผิดชอบด้วยบัญชี GitHub ของตัวเอง ดูรายการได้ที่ [`docs/fullstack/MEMBER_CHECKLIST.md`](docs/fullstack/MEMBER_CHECKLIST.md)
+> นอกจากนี้ยังมี commit ในชื่อ `JNPG Dev` และ `Claude` (งานที่ทำด้วยเครื่องมือ AI) ทีมควรระบุว่าเป็นของสมาชิกคนใด
+
+## แก้ปัญหาที่พบบ่อย
+
+| อาการ | วิธีแก้ |
 |---|---|
-| Sirapat Chuaysong | https://nussirapat.github.io/My_Resume/ |
-| CHONTIDAPORN BOONBANJOB | https://slowlifejg-star.github.io/Punch_Resume/ |
-| NATTAWU TSAEDIAW | https://nussirapat.github.io/Resume_Nattawut/ |
-| THAKSIN SAARDAIAM | https://jamethaksin.github.io/resume/ |
+| `MongooseServerSelectionError` / เชื่อม Atlas ไม่ได้ | เพิ่ม IP ปัจจุบันใน Atlas → Network Access และตรวจ `MONGODB_URI` ใน `.env` |
+| `Transaction numbers are only allowed on a replica set` | MongoDB ในเครื่องต้องเปิดแบบ replica set (`--replSet rs0` + `rs.initiate`) |
+| `Invalid environment configuration: MONGODB_URI` | ยังไม่ได้สร้าง `.env` หรือยังไม่ได้ตั้งค่า |
+| เปิด http://localhost:4000 แล้วเห็นแต่ JSON / หน้าเว็บไม่ขึ้น | ยังไม่ได้ `npm run build` (ต้องมี `apps/api/public/index.html`) |
+| `npm test` ต่อ `127.0.0.1:27017` | ตั้ง `MONGODB_URI` ใน environment ของ terminal ก่อนรัน test |
+| Admin ได้ `403 CSRF` | ส่ง header `X-CSRF-Token` ด้วยค่า `csrfToken` ที่ได้ตอน login |
+| Port 4000 ถูกใช้อยู่ | ตั้ง `PORT=4001` ใน `.env` |
 
-## Contributing
+## เอกสารอื่น
 
-Work happens on `feature/*` branches and lands in `main` through pull requests. Read [AGENTS.md](AGENTS.md) before contributing. Never commit secrets: copy `.env.example` (added in M0) to `.env` locally.
-
-
-## Running the MVP (M2-001)
-
-Requirements: Node 20+, and MongoDB as a replica set (local Docker or MongoDB Atlas).
-
-```bash
-# 1. Local MongoDB replica set (or use an Atlas URI instead)
-docker run -d --name itps-mongo -p 127.0.0.1:27017:27017 mongo:8 --replSet rs0 --bind_ip_all
-docker exec itps-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
-
-# 2. Configure (never commit .env)
-cp .env.example .env          # set MONGODB_URI to your Atlas SRV string for Atlas
-
-# 3. Install, seed (insert-only, safe to rerun), build, run
-npm install
-npm run seed
-npm run build
-npm start                     # http://localhost:4000 (API + website on one origin)
-
-# Development with hot reload: npm run dev:api  and  npm run dev:web (http://localhost:5173, proxies /api)
-# Checks: npm run typecheck · npm test (needs MongoDB at MONGODB_URI)
-```
-
-API: `GET /api/health`, `GET /api/categories`, `GET /api/products?q=&category=&sort=name|price_asc|price_desc|newest&page=&limit=`, `GET /api/products/:idOrSku`.
-
-Deployment: `render.yaml` defines one Node web service. Set `MONGODB_URI` (Atlas) as a secret in the host dashboard and allow the host's egress in the Atlas network access list.
+[AGENTS.md](AGENTS.md) (กติกาการทำงาน) · [System requirements](docs/requirements/SYSTEM_REQUIREMENTS.md) · [Architecture](docs/architecture/) · [Decisions (ADR)](docs/decisions/) · [MongoDB setup](docs/JNPG_MONGODB_SETUP.md) · [Plesk deploy](docs/DEPLOY_PLESK.md)

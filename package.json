@@ -25,6 +25,7 @@
     "db:validators": "npm run db:validators -w apps/api",
     "db:search-aliases": "npm run db:search-aliases -w apps/api --",
     "db:clone-beta": "npm run db:clone-beta -w apps/api --",
-    "e2e:screens": "npm run e2e:screens -w apps/api"
+    "e2e:screens": "npm run e2e:screens -w apps/api",
+    "package:plesk": "npm run build && node scripts/package-plesk.mjs"
   }
 }
