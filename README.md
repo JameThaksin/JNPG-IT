@@ -94,7 +94,7 @@ Postman collection และ environment template (ไม่มี secret): [`do
 | สมาชิก | หน้าที่ | Commit |
 |---|---|---|
 | THAKSIN SAARDAIAM | หัวหน้าทีม, Frontend และ Backend (React, Express REST API, express.static) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=JameThaksin) |
-| Sirapat Chuaysong | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+| Sirapat Chuaysong | ออกแบบ UX/UI (Bootstrap Navbar, Grid, responsive, ตรวจฟอร์มด้วย DOM, wireframe) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=nussirapat) |
 | CHONTIDAPORN BOONBANJOB | เตรียมข้อมูลสินค้า หมวดหมู่ และโปรโมชันการขาย (seed data, รูปสินค้าใน GridFS, หน้าจัดการโปรโมชัน) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=slowlifejg-star) |
 | NATTAWU TSAEDIAW | Database (Mongoose Schema, MongoDB Atlas, CRUD, ภาพ MongoDB และ Postman) | [commits]
 
