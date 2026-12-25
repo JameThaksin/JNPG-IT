@@ -96,7 +96,7 @@ Postman collection และ environment template (ไม่มี secret): [`do
 | THAKSIN SAARDAIAM | หัวหน้าทีม, Frontend และ Backend (React, Express REST API, express.static) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=JameThaksin) |
 | Sirapat Chuaysong | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
 | CHONTIDAPORN BOONBANJOB | เตรียมข้อมูลสินค้า หมวดหมู่ และโปรโมชันการขาย (seed data, รูปสินค้าใน GridFS, หน้าจัดการโปรโมชัน) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=slowlifejg-star) |
-| NATTAWU TSAEDIAW | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+| NATTAWU TSAEDIAW | Database (Mongoose Schema, MongoDB Atlas, CRUD, ภาพ MongoDB และ Postman) | [commits]
 
 > โจทย์กำหนดให้ **สมาชิกทุกคนมี commit ของตนเอง** แต่ละคนต้อง commit งานส่วนที่ตนรับผิดชอบด้วยบัญชี GitHub ของตัวเอง ดูรายการได้ที่ [`docs/fullstack/MEMBER_CHECKLIST.md`](docs/fullstack/MEMBER_CHECKLIST.md)
 > นอกจากนี้ยังมี commit ในชื่อ `JNPG Dev` และ `Claude` (งานที่ทำด้วยเครื่องมือ AI) ทีมควรระบุว่าเป็นของสมาชิกคนใด
