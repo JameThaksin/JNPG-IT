@@ -95,7 +95,7 @@ Postman collection และ environment template (ไม่มี secret): [`do
 |---|---|---|
 | THAKSIN SAARDAIAM | TODO: ระบุหน้าที่ | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=JameThaksin) (git name: Saardaiam Jame) |
 | Sirapat Chuaysong | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
-| CHONTIDAPORN BOONBANJOB | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
+| CHONTIDAPORN BOONBANJOB | เตรียมข้อมูลสินค้า หมวดหมู่ และโปรโมชันการขาย (seed data, รูปสินค้าใน GridFS, หน้าจัดการโปรโมชัน) | [commits](https://github.com/JameThaksin/JNPG-IT/commits?author=slowlifejg-star) |
 | NATTAWU TSAEDIAW | TODO: ระบุหน้าที่ | TODO: ยังไม่พบ commit ใน repo |
 
 > โจทย์กำหนดให้ **สมาชิกทุกคนมี commit ของตนเอง** แต่ละคนต้อง commit งานส่วนที่ตนรับผิดชอบด้วยบัญชี GitHub ของตัวเอง ดูรายการได้ที่ [`docs/fullstack/MEMBER_CHECKLIST.md`](docs/fullstack/MEMBER_CHECKLIST.md)
